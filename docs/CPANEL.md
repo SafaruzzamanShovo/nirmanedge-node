@@ -98,6 +98,17 @@ Hidden projects, services and blog posts have a **Preview hidden page** button.
 The two **Sample project** entries are hidden examples. Replace their text and photos with a
 real project and tick **Show on website**, or delete them.
 
+## Locked out or forgot the owner password
+
+1. Setup Node.js App > edit the app. Set `ADMIN_USERNAME` to the owner's username and
+   `ADMIN_PASSWORD` to a new password (12+ characters, letters and a number or symbol,
+   not containing the username).
+2. Add the variable `ADMIN_RESET` = `true`. **Save**, **Restart**, then open the site once.
+3. `stderr.log` says "Set a new password for the owner account …" (or why not).
+4. Sign in, then delete `ADMIN_RESET` and `ADMIN_PASSWORD`, **Save** and **Restart**.
+
+Changing `ADMIN_PASSWORD` without `ADMIN_RESET` does nothing once an account exists.
+
 ## Admin sign-up
 
 Other staff can ask for an account at `/admin/signup` (also linked from the sign-in page).

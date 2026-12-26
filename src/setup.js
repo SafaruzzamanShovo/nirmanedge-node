@@ -79,22 +79,41 @@ async function seed(q, data, log) {
   return true;
 }
 
+// The first owner account comes from ADMIN_USERNAME and ADMIN_PASSWORD.
+// ADMIN_RESET=true sets that account's password again (creating it if needed), makes it
+// an active owner and lifts sign-in lockouts: the way back in for whoever controls the
+// hosting settings. Remove ADMIN_RESET and ADMIN_PASSWORD afterwards.
 async function ensureAdmin(q, log) {
-  const { rows } = await q.query('SELECT count(*)::int AS count FROM admin_user');
-  if (rows[0].count) return false;
   const username = (process.env.ADMIN_USERNAME || '').trim();
   const password = process.env.ADMIN_PASSWORD || '';
+  const reset = /^(1|true|yes|on)$/i.test(process.env.ADMIN_RESET || '');
+  const { rows } = await q.query('SELECT count(*)::int AS count FROM admin_user');
+  if (rows[0].count && !reset) return false;
   if (!username || !password) {
-    log('No staff account yet. Set ADMIN_USERNAME and ADMIN_PASSWORD, then restart the app.');
+    log(rows[0].count
+      ? 'ADMIN_RESET is on, but ADMIN_USERNAME or ADMIN_PASSWORD is missing. Nothing was changed.'
+      : 'No staff account yet. Set ADMIN_USERNAME and ADMIN_PASSWORD, then restart the app.');
     return false;
   }
   const problem = auth.passwordProblem(password, username);
   if (problem) {
-    log(`ADMIN_PASSWORD was not accepted: ${problem}`);
+    log(`ADMIN_PASSWORD was not accepted: ${problem} No account was ${reset ? 'changed' : 'created'}.`);
     return false;
   }
-  await q.query("INSERT INTO admin_user (username, password_hash, role) VALUES ($1, $2, 'owner')", [username, await auth.hashPassword(password)]);
-  log(`Created the owner account ${username}. You can now remove ADMIN_PASSWORD from the settings.`);
+  const hash = await auth.hashPassword(password);
+  const existing = (await q.query('SELECT id FROM admin_user WHERE username = $1', [username])).rows[0];
+  if (existing) {
+    await q.query(
+      `UPDATE admin_user SET password_hash = $1, role = 'owner', is_active = true, approved = true,
+         approved_at = COALESCE(approved_at, now()), updated_at = now() WHERE id = $2`,
+      [hash, existing.id],
+    );
+    await q.query('DELETE FROM login_attempt');
+    log(`Set a new password for the owner account ${username}. Now remove ADMIN_RESET and ADMIN_PASSWORD from the settings.`);
+  } else {
+    await q.query("INSERT INTO admin_user (username, password_hash, role) VALUES ($1, $2, 'owner')", [username, hash]);
+    log(`Created the owner account ${username}. You can now remove ADMIN_PASSWORD${reset ? ' and ADMIN_RESET' : ''} from the settings.`);
+  }
   return true;
 }
 

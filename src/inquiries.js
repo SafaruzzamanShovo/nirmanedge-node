@@ -34,7 +34,7 @@ function clientAddress(req) {
 function report(source, address) {
   if (!reported && config.production) {
     reported = true;
-    console.log(`Visitor addresses come from ${source}.`);
+    console.error(`Visitor addresses come from ${source}.`);
   }
   return address;
 }
