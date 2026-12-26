@@ -138,3 +138,11 @@ test('www forwards to the main address', async () => {
   assert.equal(page.status, 301);
   assert.equal(page.headers.get('location'), 'https://nirmanedge.bd/about?x=1');
 });
+
+test('the advisor card shows the office photo in the framed layout', async () => {
+  const page = (await app.client().get('/team')).text;
+  assert.match(page, /class="counsel framed"/);
+  assert.match(page, /images\/people\/sharifullah-ahmed-office\.webp/);
+  assert.match(page, /alt="Sharifullah Ahmed at his office desk"/);
+  assert.match((await app.client().get('/advisor')).text, /class="advisor-hero framed"/);
+});

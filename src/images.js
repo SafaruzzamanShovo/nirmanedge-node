@@ -1,9 +1,11 @@
 'use strict';
 // Built-in pictures shipped in public/images, with their sizes. Same set as the Django site.
 
-function image(key, width, height, alt, caption, single = false) {
+// single: one file in images/people. photo: a normal photo with its background (not a
+// cut-out portrait), so it is cropped into a frame instead of standing out of the card.
+function image(key, width, height, alt, caption, single = false, photo = false) {
   return {
-    key, width, height, alt, caption, single,
+    key, width, height, alt, caption, single, photo,
     get src() { return single ? `images/people/${key}.webp` : `images/${key}-${width}.webp`; },
     get medium() { return `images/${key}-1024.webp`; },
     get small() { return `images/${key}-640.webp`; },
@@ -41,6 +43,11 @@ const PORTRAITS = [
   ['sharifullah-ahmed', 'Sharifullah Ahmed', 538, 818],
 ].map(([key, name, w, h]) => image(key, w, h, `Portrait of ${name}`, `Portrait, ${name}`, true));
 
-const ASSETS = Object.fromEntries([...STUDIES, ...PROPOSALS, ...PORTRAITS].map((a) => [a.key, a]));
+// Supplied by the owner in December 2026: the advisor at his desk (cropped from 1024 x 461).
+const PHOTOS = [
+  image('sharifullah-ahmed-office', 520, 452, 'Sharifullah Ahmed at his office desk', 'Sharifullah Ahmed, office photo', true, true),
+];
+
+const ASSETS = Object.fromEntries([...STUDIES, ...PROPOSALS, ...PORTRAITS, ...PHOTOS].map((a) => [a.key, a]));
 
 module.exports = { ASSETS, DRAWINGS, STUDIES };

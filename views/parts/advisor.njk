@@ -1,7 +1,10 @@
 {# The cutout stands taller than its card, so the head rises above the top edge. #}
 {% if advisor %}
+{# A normal photo (not a cut-out) is cropped into a frame: a side panel on wide screens,
+   a rounded picture above the name on phones. #}
+{% set framed = advisor.asset and not ((advisor.image and advisor.cutout) or (advisor.asset.single and not advisor.asset.photo and not advisor.image)) %}
 <section class="inner">
-  <div class="counsel{% if not advisor.asset %} plain{% endif %}">
+  <div class="counsel{% if not advisor.asset %} plain{% endif %}{% if framed %} framed{% endif %}">
     {% if advisor.asset %}<div class="counsel-figure">{{ part("image", {image: advisor}) }}</div>{% endif %}
     <div class="counsel-copy">
       <p class="tag">{{ w.advisor_tag }}</p>
