@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-26: Owner and editor roles
+
+Completed
+- Owners manage everything, including staff accounts and the contact details and page texts.
+- Editors manage content and messages; owner pages show a short explanation instead.
+- Sign-ups start as editors; only owners approve them. Nobody changes their own role.
+- Fixed a 27 px sideways scroll on the Staff list at 320 px.
+
 ## 2026-12-26: Admin sign-up
 
 Completed

@@ -2,15 +2,15 @@
 {% block title %}Staff accounts{% endblock %}
 {% block content %}
 <div class="heading-row"><h1>Staff accounts</h1><a class="button primary" href="{{ base }}/users/add">Add staff account</a></div>
-<p class="muted">Approved accounts can sign in and change everything in the admin. Approve only people you know.</p>
+<p class="muted"><strong>Owners</strong> can change everything, including staff accounts and the contact details and page texts. <strong>Editors</strong> manage projects, photos, services, team, blog and messages. Approve only people you know.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Staff accounts">
 <table>
-  <thead><tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <thead><tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>
   {% for person in users %}
   <tr>
     <th scope="row"><a href="{{ base }}/users/{{ person.id }}">{{ person.username }}</a>{% if person.id == user.id %} <span class="muted">(you)</span>{% endif %}</th>
-    <td>{{ person.email }}</td><td>{% if not person.approved %}<strong>Waiting for approval</strong><br><span class="muted">asked {{ person.asked }}</span>{% elif person.is_active %}Can sign in{% else %}Blocked{% endif %}</td><td>{{ person.last or '—' }}</td>
+    <td>{{ person.email }}</td><td>{% if person.role == 'owner' %}Owner{% else %}Editor{% endif %}</td><td>{% if not person.approved %}<strong>Waiting for approval</strong><br><span class="muted">asked {{ person.asked }}</span>{% elif person.is_active %}Can sign in{% else %}Blocked{% endif %}</td><td>{{ person.last or '—' }}</td>
     <td class="row-actions">{% if not person.approved %}<form method="post" action="{{ base }}/users/{{ person.id }}/approve"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button class="primary">Approve<span class="sr-only"> {{ person.username }}</span></button></form>{% endif %}{% if person.id != user.id %}<form method="post" action="{{ base }}/users/{{ person.id }}/delete" data-confirm="{% if person.approved %}Delete{% else %}Reject{% endif %} the account {{ person.username }}?"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button class="link danger">{% if person.approved %}Delete{% else %}Reject{% endif %}<span class="sr-only"> {{ person.username }}</span></button></form>{% endif %}</td>
   </tr>
   {% endfor %}

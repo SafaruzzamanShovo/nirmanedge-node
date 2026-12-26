@@ -1,5 +1,12 @@
 # QA report
 
+## 2026-12-26: Roles
+
+| Check | Result |
+|---|---|
+| `npm test` (50 tests, 5 new for roles) | Pass |
+| axe WCAG 2.2 AA, Staff pages at 320 and 1280 px | No violations, no sideways scrolling (after fix) |
+
 ## 2026-12-26: Admin sign-up
 
 | Check | Result |

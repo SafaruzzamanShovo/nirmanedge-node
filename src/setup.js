@@ -72,8 +72,8 @@ async function ensureAdmin(q, log) {
     log(`ADMIN_PASSWORD was not accepted: ${problem}`);
     return false;
   }
-  await q.query('INSERT INTO admin_user (username, password_hash) VALUES ($1, $2)', [username, await auth.hashPassword(password)]);
-  log(`Created the staff account ${username}. You can now remove ADMIN_PASSWORD from the settings.`);
+  await q.query("INSERT INTO admin_user (username, password_hash, role) VALUES ($1, $2, 'owner')", [username, await auth.hashPassword(password)]);
+  log(`Created the owner account ${username}. You can now remove ADMIN_PASSWORD from the settings.`);
   return true;
 }
 

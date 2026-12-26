@@ -1,0 +1,9 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Owners only{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Only an owner can open this</h1>
+  <p>Staff accounts and the contact details and page texts are managed by an owner. Ask an owner if something here needs changing.</p>
+  <p><a href="{{ base }}">← Back to the overview</a></p>
+</section>
+{% endblock %}

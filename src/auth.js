@@ -90,7 +90,7 @@ async function signIn(username, password, address) {
 
 async function currentUser(req) {
   if (!req.session.userId) return null;
-  const user = await one('SELECT id, username, email, last_login FROM admin_user WHERE id = $1 AND is_active AND approved', [req.session.userId]);
+  const user = await one('SELECT id, username, email, role, last_login FROM admin_user WHERE id = $1 AND is_active AND approved', [req.session.userId]);
   // A password change signs out every other session of that user.
   if (user && req.session.passwordStamp !== await passwordStamp(user.id)) return null;
   return user;

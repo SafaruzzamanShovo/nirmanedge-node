@@ -53,13 +53,19 @@ router.use((req, res, next) => {
   next();
 });
 
-async function menu() {
+// What only owners may open: staff accounts and the contact details and page texts.
+const OWNER_SECTIONS = new Set(['site_settings']);
+const ownerOnly = (path) => /^\/users(\/|$)/.test(path) || /^\/m\/site_settings(\/|$)/.test(path);
+const ROLES = [['editor', 'Editor: content and messages'], ['owner', 'Owner: everything, including staff accounts']];
+
+async function menu(role) {
   const unread = {};
   for (const key of ['inquiry', 'consultation_request']) {
     unread[key] = (await one(`SELECT count(*)::int AS count FROM ${key} WHERE NOT is_read`)).count;
   }
   return MENU.map(([label, keys]) => ({
-    label, items: keys.map((key) => ({ key, title: MODELS[key].title, unread: unread[key] || 0 })),
+    label, items: keys.filter((key) => role === 'owner' || !OWNER_SECTIONS.has(key))
+      .map((key) => ({ key, title: MODELS[key].title, unread: unread[key] || 0 })),
   }));
 }
 
@@ -68,8 +74,10 @@ async function show(req, res, template, context = {}, status = 200) {
     ...context,
     user: req.user, path: req.path, base: '/admin',
     csrf: session.csrfToken(req), messages: session.takeMessages(req),
-    menu: req.user ? await menu() : [],
-    waiting: req.user ? (await one('SELECT count(*)::int AS count FROM admin_user WHERE NOT approved')).count : 0,
+    menu: req.user ? await menu(req.user.role) : [],
+    owner: Boolean(req.user && req.user.role === 'owner'),
+    roles: ROLES,
+    waiting: req.user && req.user.role === 'owner' ? (await one('SELECT count(*)::int AS count FROM admin_user WHERE NOT approved')).count : 0,
     current: context.m ? context.m.key : '',
   };
   await session.save(req, res);
@@ -150,7 +158,7 @@ router.post('/signup', signupOpen, form, checkCsrf, wrap(async (req, res) => {
   else if (password !== req.body.password2) errors.password2 = 'The two passwords are different.';
   if (Object.keys(errors).length) return show(req, res, 'signup', { person, errors }, 200);
   await query(
-    'INSERT INTO admin_user (username, email, password_hash, approved, signed_up) VALUES ($1, $2, $3, false, true)',
+    "INSERT INTO admin_user (username, email, password_hash, approved, signed_up, role) VALUES ($1, $2, $3, false, true, 'editor')",
     [person.username, person.email, await auth.hashPassword(password)],
   );
   tellOffice('NirmanEdge | New admin sign-up waiting', `${person.username} asked for admin access. Approve or reject it under Staff in the admin.`);
@@ -163,6 +171,11 @@ router.use(wrap(async (req, res, next) => {
   if (req.user) return next();
   if (req.method !== 'GET') return res.status(403).type('html').send(render('403.njk', {}));
   return res.redirect(303, `/admin/login?next=${encodeURIComponent(req.originalUrl)}`);
+}));
+
+router.use(wrap(async (req, res, next) => {
+  if (!ownerOnly(req.path) || req.user.role === 'owner') return next();
+  return show(req, res, 'owner-only', {}, 403);
 }));
 
 router.get('/', wrap(async (req, res) => {
@@ -195,14 +208,15 @@ router.post('/account', form, checkCsrf, wrap(async (req, res) => {
 }));
 
 router.get('/users', wrap(async (req, res) => {
-  const users = await rows('SELECT id, username, email, is_active, approved, signed_up, last_login, created_at FROM admin_user ORDER BY approved, username');
+  const users = await rows('SELECT id, username, email, role, is_active, approved, signed_up, last_login, created_at FROM admin_user ORDER BY approved, username');
   return show(req, res, 'users', { users: users.map((u) => ({ ...u, last: records.showDate(u.last_login), asked: records.showDate(u.created_at) })) });
 }));
 
-router.get('/users/add', wrap(async (req, res) => show(req, res, 'user', { person: { username: '', email: '', is_active: true } })));
+router.get('/users/add', wrap(async (req, res) => show(req, res, 'user', { person: { username: '', email: '', is_active: true, role: 'editor' } })));
 
 router.post('/users/add', form, checkCsrf, wrap(async (req, res) => {
-  const person = { username: String(req.body.username || '').trim(), email: String(req.body.email || '').trim(), is_active: true };
+  const role = req.body.role === 'owner' ? 'owner' : 'editor';
+  const person = { username: String(req.body.username || '').trim(), email: String(req.body.email || '').trim(), is_active: true, role };
   const errors = {};
   if (!/^[\w.@+-]{1,150}$/.test(person.username)) errors.username = 'Use up to 150 letters, numbers and @ . + - _ only.';
   else if (await one('SELECT 1 FROM admin_user WHERE lower(username) = lower($1)', [person.username])) errors.username = 'This username is taken.';
@@ -211,25 +225,27 @@ router.post('/users/add', form, checkCsrf, wrap(async (req, res) => {
   if (problem) errors.password = problem;
   else if (req.body.password !== req.body.password2) errors.password2 = 'The two passwords are different.';
   if (Object.keys(errors).length) return show(req, res, 'user', { person, errors }, 200);
-  await query('INSERT INTO admin_user (username, email, password_hash) VALUES ($1, $2, $3)', [person.username, person.email, await auth.hashPassword(req.body.password)]);
+  await query('INSERT INTO admin_user (username, email, password_hash, role) VALUES ($1, $2, $3, $4)', [person.username, person.email, await auth.hashPassword(req.body.password), role]);
   return back(req, res, '/admin/users', `${person.username} can now sign in.`);
 }));
 
 const userId = (req) => (/^\d+$/.test(req.params.id) ? Number(req.params.id) : 0);
 
 router.get('/users/:id', wrap(async (req, res, next) => {
-  const person = await one('SELECT id, username, email, is_active FROM admin_user WHERE id = $1', [userId(req)]);
+  const person = await one('SELECT id, username, email, role, is_active FROM admin_user WHERE id = $1', [userId(req)]);
   if (!person) return next();
   return show(req, res, 'user', { person });
 }));
 
 router.post('/users/:id', form, checkCsrf, wrap(async (req, res, next) => {
-  const person = await one('SELECT id, username, email, is_active FROM admin_user WHERE id = $1', [userId(req)]);
+  const person = await one('SELECT id, username, email, role, is_active FROM admin_user WHERE id = $1', [userId(req)]);
   if (!person) return next();
   const errors = {};
   person.email = String(req.body.email || '').trim();
   const self = person.id === req.user.id;
   person.is_active = self ? true : req.body.is_active !== undefined;
+  // Nobody changes their own role, so the site always keeps at least one owner.
+  if (!self) person.role = req.body.role === 'owner' ? 'owner' : 'editor';
   if (person.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(person.email)) errors.email = 'Enter a valid email address.';
   const password = String(req.body.password || '');
   if (password) {
@@ -238,7 +254,7 @@ router.post('/users/:id', form, checkCsrf, wrap(async (req, res, next) => {
     else if (password !== req.body.password2) errors.password2 = 'The two passwords are different.';
   }
   if (Object.keys(errors).length) return show(req, res, 'user', { person, errors }, 200);
-  await query('UPDATE admin_user SET email = $1, is_active = $2, updated_at = now() WHERE id = $3', [person.email, person.is_active, person.id]);
+  await query('UPDATE admin_user SET email = $1, is_active = $2, role = $3, updated_at = now() WHERE id = $4', [person.email, person.is_active, person.role, person.id]);
   if (password) {
     await query('UPDATE admin_user SET password_hash = $1 WHERE id = $2', [await auth.hashPassword(password), person.id]);
     if (self) req.session.passwordStamp = await auth.passwordStamp(person.id);

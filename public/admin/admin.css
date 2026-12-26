@@ -89,7 +89,7 @@ button:hover, .button:hover { border-color: var(--ink); }
 .filters { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: flex-end; margin: 0 0 .75rem; }
 .filters .field { margin: 0; min-width: 10rem; flex: 1 1 10rem; max-width: 18rem; }
 .filters .check { margin-bottom: .5rem; }
-.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.table-wrap { position: relative; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { font-size: .8rem; color: var(--muted); background: var(--paper); white-space: nowrap; }

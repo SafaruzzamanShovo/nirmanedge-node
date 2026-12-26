@@ -78,10 +78,20 @@ Sign-in needs HTTPS: the admin cookie is sent only over secure connections.
 - Then delete the `ADMIN_PASSWORD` variable in Setup Node.js App and **Restart**. The
   account stays. Change passwords later in the admin under **Password**.
 
+## Owners and editors
+
+- **Owner**: everything, including staff accounts (add, approve, block, delete, change
+  roles) and the contact details and page texts. The account from `ADMIN_USERNAME` is an owner.
+- **Editor**: projects and photos, services, team, advisors, homepage pictures, principles,
+  steps, client reasons, blog and messages. Cannot see staff accounts or the site texts.
+
+Accounts from the sign-up page start as editors. An owner can make someone an owner on
+the **Staff** page. Nobody can change their own role, so there is always an owner.
+
 ## Admin sign-up
 
 Other staff can ask for an account at `/admin/signup` (also linked from the sign-in page).
-Their account stays locked until an admin opens **Staff** and clicks **Approve**; **Reject**
+Their account stays locked until an owner opens **Staff** and clicks **Approve**; **Reject**
 deletes the request. A red number beside **Staff** shows waiting requests. If the email
 settings are filled in, the office also gets an email for each request.
 
