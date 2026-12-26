@@ -21,7 +21,7 @@
   {% for image in project.gallery %}
   <figure>
     <a href="{{ image.image_url }}" data-caption="{{ image.title }}" aria-label="Enlarge {{ image.title }}">
-      {{ part("image", {image: image, preview: true, priority: loop.first, sizes: "(max-width: 640px) 90vw, 45vw"}) }}
+      {{ part("image", {image: image, preview: true, sizes: "(max-width: 640px) 90vw, 45vw"}) }}
     </a>
     <figcaption>{{ loop.index | pad2 }} / {{ image.title }} · {{ project.status_label }}{% if image.image_credit %} · {{ image.image_credit }}{% endif %}</figcaption>
   </figure>

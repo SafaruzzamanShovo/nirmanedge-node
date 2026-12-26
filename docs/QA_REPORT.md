@@ -1,5 +1,24 @@
 # QA report
 
+## 2026-12-26: Security and speed review
+
+| Check | Result |
+| --- | --- |
+| `npm test` (56 tests) and `npm audit` | Pass, 0 vulnerabilities |
+| Paths to .env, .git, source, node_modules, media and static folders (with ../ and %2f) | 404 |
+| Form post without token, with token from another Origin, login without token | 403 |
+| 3 MB form post | 413 |
+| Script and HTML in search boxes | Escaped |
+| Unknown Host in production | 400 |
+| Error pages | No code details |
+| Visitor pages set no cookie; session cookie HttpOnly, SameSite=Lax, Secure in production | Pass |
+| SQL review: only fixed table/column names are inserted into queries, values are parameters | Pass |
+| Production headers: HSTS 1 year, CSP, X-Frame-Options, immutable cache for ?v= files and photos | Pass |
+| Crawl of 95 internal addresses | No broken links |
+| Sitemap with ALLOW_INDEXING on the real host | 23 pages, no hidden samples; filtered pages noindex |
+| axe WCAG 2.2 AA and sideways scrolling, 23 public pages at 320 and 1280 px | Clean (a fading hero label can be caught mid-animation) |
+| Simulated phone, slow 4G, 4x slower CPU: LCP | 1.3 to 2.5 s on 7 of 8 pages, Kamal Palace 3.0 s; CLS at most 0.011 |
+
 ## 2026-12-26: Editable wording, lists and samples
 
 | Check | Result |

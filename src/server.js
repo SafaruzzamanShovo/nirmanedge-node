@@ -48,17 +48,29 @@ function createApp() {
       'X-Robots-Tag': 'noindex, nofollow',
       Vary: 'Host',
     });
-    if (config.production) res.set('Strict-Transport-Security', 'max-age=3600');
+    // Browsers keep to HTTPS for a year. Subdomains are left out: some (such as cPanel's
+    // own) may have no certificate.
+    if (config.production) res.set('Strict-Transport-Security', 'max-age=31536000');
     next();
   });
 
   app.use(compression());
+  // Page links carry ?v=<content hash>, so a changed file gets a new address and the
+  // browser may keep each version for a year without asking again.
+  const YEAR = 'public, max-age=31536000, immutable';
   app.use('/static', express.static(path.join(config.root, 'public'), {
-    maxAge: config.production ? '30d' : 0, index: false, dotfiles: 'ignore', redirect: false,
+    maxAge: config.production ? '1d' : 0, index: false, dotfiles: 'ignore', redirect: false,
+    setHeaders(res) {
+      if (config.production && res.req.query.v) res.setHeader('Cache-Control', YEAR);
+    },
   }));
   // Uploaded photos. Only stored picture files, never a folder listing.
   app.use('/media', (req, res, next) => (/^\/editorial\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(req.path) ? next() : next('route')),
-    express.static(config.mediaRoot, { maxAge: '7d', index: false, dotfiles: 'deny', redirect: false, fallthrough: true }));
+    express.static(config.mediaRoot, {
+      index: false, dotfiles: 'deny', redirect: false, fallthrough: true,
+      // Every upload gets a new random name and is never changed in place.
+      setHeaders(res) { res.setHeader('Cache-Control', YEAR); },
+    }));
 
   app.use(session.load);
   app.use('/admin', admin.router);

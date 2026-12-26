@@ -73,3 +73,12 @@ test('a Django export becomes seed content', () => {
   assert.equal(content.auth, undefined);
   assert.match(warnings[0], /1 uploaded photo/);
 });
+
+test('the visitor address comes from Passenger on cPanel, never from a header a visitor can fake', () => {
+  const { clientAddress } = require('../src/inquiries');
+  const req = (headers) => ({ headers, socket: { remoteAddress: '127.0.0.1' } });
+  assert.equal(clientAddress(req({ '!~passenger-client-address': '203.0.113.7' })), '203.0.113.7');
+  assert.equal(clientAddress(req({ '!~passenger-client-address': 'not an address' })), '127.0.0.1');
+  // Without TRUST_PROXY, X-Forwarded-For is ignored.
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '198.51.100.1' })), '127.0.0.1');
+});

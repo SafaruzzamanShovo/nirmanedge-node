@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-26: Security and speed review before cPanel
+
+Completed
+- Rate limits (sign-in, sign-up, contact form) now use the visitor address that Passenger
+  passes in its `!~Passenger-Client-Address` header, which visitors cannot send. Before,
+  every visitor on cPanel could have shared one local address and one limit.
+- HSTS raised from one hour to one year (no subdomains, no preload).
+- Files with a ?v= content hash and uploaded photos are cached for a year (immutable).
+- Fonts were downloaded twice on every page (the preload address had ?v=, the stylesheet
+  did not): 117 KB saved per page.
+- The first project picture on the projects list loads first instead of last; a project
+  page no longer gives a small gallery picture the same priority as the main picture.
+- The homepage slider handle no longer makes the page wider than the screen while it
+  sweeps on load (`.cinema{overflow-x:clip}` added at the end of public/build/main.css).
+
+Decisions
+- The Django site is left as it is; the font, priority and slider fixes are Node-only, so
+  the Node HTML now differs from Django in those places.
+- The Kamal Palace main photo (165 KB) is kept; LCP is about 3 s on simulated slow 4G.
+
 ## 2026-12-26: Everything editable, sample projects
 
 Completed

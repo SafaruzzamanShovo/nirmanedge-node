@@ -2,7 +2,7 @@
 {% set views = item.gallery.slice(1, 5) %}
 <article class="feature{% if views.length %} mosaic views-{{ views.length }}{% endif %}">
   {% if item.gallery.length %}<a class="cover" href="{{ url('project', item.slug) }}" aria-label="View {{ item.title }} project">
-    {{ part("image", {image: item.gallery[0], preview: true}) }}
+    {{ part("image", {image: item.gallery[0], preview: true, priority: loop.first}) }}
     {% if item.gallery[0].bundled_image == "p5" and not item.gallery[0].image %}
       {% include "parts/elevation.njk" %}
     {% endif %}

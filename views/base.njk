@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include "parts/metadata.njk" %}
-  <link rel="preload" href="{{ 'fonts/archivo-latin-wdth-normal.woff2' | static }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ 'fonts/ubuntu-latin-700-normal.woff2' | static }}" as="font" type="font/woff2" crossorigin>
+  {# The same addresses the stylesheet uses, so each font is fetched once. #}
+  <link rel="preload" href="/static/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ubuntu-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="{{ 'mark.svg' | static }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ 'build/main.css' | static }}">
   <script defer data-motion="{{ 'build/motion.js' | static }}" src="{{ 'build/main.js' | static }}"></script>

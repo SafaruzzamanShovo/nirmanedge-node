@@ -9,8 +9,13 @@ const { tellOffice } = require('./mail');
 
 class RateLimited extends Error {}
 
-// The visitor's address. Behind one trusted proxy, the last hop it recorded.
+// The visitor's address. On cPanel, Passenger (5.0.21+) gives it in a header that
+// visitors cannot send themselves: Passenger refuses requests carrying "!~" headers.
+// Without it every visitor would share one local address and one rate limit.
+// Elsewhere, behind one trusted proxy (TRUST_PROXY), the last hop it recorded.
 function clientAddress(req) {
+  const passenger = String(req.headers['!~passenger-client-address'] || '').trim();
+  if (net.isIP(passenger)) return passenger;
   const peer = req.socket.remoteAddress || 'unknown';
   if (!config.trustProxy) return peer;
   const recorded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
