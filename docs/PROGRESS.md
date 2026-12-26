@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-12-26: Live on nirmanedge.bd, handover
+
+Completed
+- Deployed on ExonHost cPanel (LiteSpeed, Node 22, PostgreSQL 13) at https://nirmanedge.bd;
+  www forwards to it. The old PHP site was moved to /home/nirmaned/old-site.
+- Startup messages go to stderr.log; ADMIN_RESET added for owner password recovery.
+- docs/NirmanEdge-Website-Guide.pdf: a 13-page guide for office staff (admin tasks with
+  screenshots, hosting tasks, troubleshooting).
+
+Remaining (owner)
+- Replace or delete the two sample projects; submit the sitemap in Search Console.
+- Monthly backups (database and nirmanedge-media).
+
 ## 2026-12-26: Security and speed review before cPanel
 
 Completed

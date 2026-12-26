@@ -26,6 +26,10 @@ npm test                # all checks, on a fresh in-memory database each time
 On start the app creates its tables, loads the starting content into an empty database
 and creates the first staff account from `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 
+## For office staff
+
+[docs/NirmanEdge-Website-Guide.pdf](docs/NirmanEdge-Website-Guide.pdf): how to use the admin and look after the hosting.
+
 ## Put it on the hosting
 
 See [docs/CPANEL.md](docs/CPANEL.md).
