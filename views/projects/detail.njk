@@ -2,18 +2,18 @@
 {% block content %}
 <div class="case">
   {% if project.gallery.length %}{{ part("image", {image: project.gallery[project.gallery.length - 1], priority: true, sizes: "100vw"}) }}{% endif %}
-  {{ part("intro", {parent: "projects", parent_label: "Projects", label: project.status_label, heading: project.title}) }}
+  {{ part("intro", {parent: "projects", parent_label: w.projects_title, label: project.status_label, heading: project.title}) }}
   <div class="project-meta">
   <dl>
-    <div><dt>Location</dt><dd>{{ project.location }}</dd></div>
-    <div><dt>Year</dt><dd>{{ project.year }}</dd></div>
-    {% if project.category %}<div><dt>Category</dt><dd>{{ project.category.title }}</dd></div>{% endif %}
-    <div><dt>Stage</dt><dd>{{ project.status_label }}</dd></div>
+    <div><dt>{{ w.label_location }}</dt><dd>{{ project.location }}</dd></div>
+    <div><dt>{{ w.label_year }}</dt><dd>{{ project.year }}</dd></div>
+    {% if project.category %}<div><dt>{{ w.label_category }}</dt><dd>{{ project.category.title }}</dd></div>{% endif %}
+    <div><dt>{{ w.label_stage }}</dt><dd>{{ project.status_label }}</dd></div>
   </dl>
   {% if project.summary %}<p>{{ project.summary }}</p>{% endif %}
-  {% if project.public_client %}<p>Client · {{ project.public_client }}</p>{% endif %}
-  {% if project.project_type %}<p>Project type · {{ project.project_type }}</p>{% endif %}
-  {% if project.design_scope %}<p>Design scope · {{ project.design_scope }}</p>{% endif %}
+  {% if project.public_client %}<p>{{ w.label_client }} · {{ project.public_client }}</p>{% endif %}
+  {% if project.project_type %}<p>{{ w.label_project_type }} · {{ project.project_type }}</p>{% endif %}
+  {% if project.design_scope %}<p>{{ w.label_design_scope }} · {{ project.design_scope }}</p>{% endif %}
   {% for service in project.public_services %}<a class="textlink" href="{{ url('service', service.slug) }}">{{ service.title }} ↗</a>{% endfor %}
   </div>
 </div>
@@ -25,7 +25,7 @@
     </a>
     <figcaption>{{ loop.index | pad2 }} / {{ image.title }} · {{ project.status_label }}{% if image.image_credit %} · {{ image.image_credit }}{% endif %}</figcaption>
   </figure>
-  {% else %}<p>No gallery images are published for this project.</p>{% endfor %}
+  {% else %}<p>{{ w.no_gallery }}</p>{% endfor %}
 </div>
 {{ part("viewer", {title: project.title}) }}
 {% endblock %}

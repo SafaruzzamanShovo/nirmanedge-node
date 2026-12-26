@@ -1,7 +1,7 @@
 {% if page and page.has_other_pages %}
 <nav class="pages" aria-label="Results pages">
-  {% if page.has_previous %}<a class="textlink" href="{{ querystring({page: page.number - 1}) }}">← Previous</a>{% endif %}
+  {% if page.has_previous %}<a class="textlink" href="{{ querystring({page: page.number - 1}) }}">← {{ w.previous }}</a>{% endif %}
   <span>Page {{ page.number }} of {{ page.pages }}</span>
-  {% if page.has_next %}<a class="textlink" href="{{ querystring({page: page.number + 1}) }}">Next →</a>{% endif %}
+  {% if page.has_next %}<a class="textlink" href="{{ querystring({page: page.number + 1}) }}">{{ w.next }} →</a>{% endif %}
 </nav>
 {% endif %}

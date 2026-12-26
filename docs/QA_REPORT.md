@@ -1,5 +1,16 @@
 # QA report
 
+## 2026-12-26: Editable wording, lists and samples
+
+| Check | Result |
+| --- | --- |
+| `npm test` (55 tests, 5 new) | Pass |
+| HTML compared with Django for 15 pages, original wording | Same data; only JSON spacing and the share-image version tag differ |
+| Visitor opens a sample project, with and without `?preview` | 404 |
+| Staff preview | 200, banner, no-store, noindex |
+| Wording with HTML characters | Shown as text |
+| axe WCAG 2.2 AA and sideways scrolling at 320 and 1280 px: wording, groups, stage, project edit, preview, services, projects | No violations, no overflow |
+
 ## 2026-12-26: Roles
 
 | Check | Result |

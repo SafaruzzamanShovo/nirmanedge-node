@@ -29,7 +29,7 @@
     {% for group in menu %}
     <h2>{{ group.label }}</h2>
     <ul>
-      {% for item in group.items %}<li><a href="{{ base }}/m/{{ item.key }}"{% if current == item.key %} aria-current="page"{% endif %}>{{ item.title }}{% if item.unread %} <span class="badge">{{ item.unread }}<span class="sr-only"> unread</span></span>{% endif %}</a></li>{% endfor %}
+      {% for item in group.items %}<li><a href="{{ base }}{{ item.href }}"{% if current == item.key %} aria-current="page"{% endif %}>{{ item.title }}{% if item.unread %} <span class="badge">{{ item.unread }}<span class="sr-only"> unread</span></span>{% endif %}</a></li>{% endfor %}
     </ul>
     {% endfor %}
   </nav>

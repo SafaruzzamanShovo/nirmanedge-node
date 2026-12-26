@@ -1,6 +1,6 @@
 {% extends "base.njk" %}
 {% block content %}
-{{ part("intro", {scene: "court", label: "Our approach", heading: site.strengths_heading, lead: site.why_intro}) }}
+{{ part("intro", {scene: "court", label: w.why_label, heading: site.strengths_heading, lead: site.why_intro}) }}
 {{ part("strengths", {listed: true}) }}
 <section class="inner split path">
   <div>
@@ -10,7 +10,7 @@
       <li><h3>{{ step.title }}</h3><p>{{ step.description }}</p></li>
       {% endfor %}
     </ol>
-    <a class="pill" href="{{ url('services') }}">Compare services ↗</a>
+    <a class="pill" href="{{ url('services') }}">{{ w.why_services_link }} ↗</a>
   </div>
   {{ part("study") }}
 </section>

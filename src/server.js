@@ -6,6 +6,7 @@ const compression = require('compression');
 const express = require('express');
 const { config } = require('./config');
 const content = require('./content');
+const { wording, DEFAULTS } = require('./wording');
 const { render } = require('./render');
 const session = require('./session');
 const publicSite = require('./routes/public');
@@ -72,9 +73,9 @@ function createApp() {
     if (status === 400 || status === 413) return res.status(status).type('html').send(render('400.njk', {}));
     console.error(`${req.method} ${req.path} failed: ${error.stack || error.message}`);
     const site = await content.site().catch(() => null);
+    const w = await wording().catch(() => DEFAULTS);
     return res.status(500).type('html').send(render('error.njk', {
-      status: '500', heading: 'Something went wrong.',
-      message: 'The server could not complete your request. Please try again in a few minutes.', site,
+      status: '500', heading: w.e500_heading, message: w.e500_text, site, w,
     }));
   });
   return app;

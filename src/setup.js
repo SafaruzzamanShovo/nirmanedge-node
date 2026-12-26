@@ -9,6 +9,7 @@ const { config } = require('./config');
 const { db } = require('./db');
 const { MODELS } = require('./models');
 const auth = require('./auth');
+const { addSamples } = require('./seed/samples');
 
 const LOCK = 7_274_201; // Any fixed number. It makes concurrent starts take turns.
 
@@ -34,6 +35,25 @@ const ORDER = ['site_settings', 'hero_slide', 'core_value', 'process_step', 'str
   'service_image', 'project_category', 'project', 'project_image', 'department', 'team_member', 'advisor',
   'blog_category', 'blog_tag', 'article', 'project_service', 'article_tag'];
 
+// Starting content and Django exports name the service group and project stage in
+// words; the tables now link to the editable lists instead.
+async function upgradeRow(q, table, row) {
+  const record = { ...row };
+  if (table === 'service' && 'category' in record) {
+    const found = (await q.query('SELECT id FROM service_group WHERE title = $1', [record.category])).rows[0]
+      || (await q.query('SELECT id FROM service_group ORDER BY position, id LIMIT 1')).rows[0];
+    delete record.category;
+    record.group_id = found.id;
+  }
+  if (table === 'project' && 'status' in record) {
+    const found = (await q.query('SELECT id FROM project_stage WHERE slug = $1', [record.status])).rows[0]
+      || (await q.query('SELECT id FROM project_stage ORDER BY position, id LIMIT 1')).rows[0];
+    delete record.status;
+    record.stage_id = found.id;
+  }
+  return record;
+}
+
 async function seed(q, data, log) {
   const { rows } = await q.query('SELECT count(*)::int AS count FROM site_settings');
   if (rows[0].count) return false;
@@ -44,6 +64,7 @@ async function seed(q, data, log) {
         const [field] = Object.values(table === 'project_service' ? MODELS.project.byName : MODELS.article.byName).filter((f) => f.through === table);
         record = { [field.own]: row[0], [field.other]: row[1] };
       }
+      record = await upgradeRow(q, table, record);
       const columns = Object.keys(record);
       await q.query(
         `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')})`,
@@ -86,7 +107,10 @@ async function prepare({ log = console.log, content = startingContent(), seedCon
   await handle.tx(async (q) => {
     await q.query('SELECT pg_advisory_xact_lock($1)', [LOCK]);
     await migrate(q, log);
-    if (seedContent) await seed(q, content, log);
+    if (seedContent) {
+      await seed(q, content, log);
+      await addSamples(q, log);
+    }
     await ensureAdmin(q, log);
   });
   fs.mkdirSync(config.mediaRoot, { recursive: true });

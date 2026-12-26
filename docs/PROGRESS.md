@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-26: Everything editable, sample projects
+
+Completed
+- Page wording (owners): about 130 fixed words and titles on the website (menu, buttons,
+  headings, form labels, empty-list messages, error pages, Google titles and descriptions)
+  can be changed in the admin. An empty field brings back the original.
+- Service groups (Design, Review, Site) and project stages (Proposed, Ongoing, Completed)
+  are now admin lists: rename, reorder, add, and change their button labels. One that is
+  still in use cannot be deleted.
+- Staff can preview hidden or scheduled projects, services and blog posts (Preview button
+  on the edit page). Previews show a banner, are not cached and are not indexed.
+- Two hidden sample projects ("Sample project 1" and "2") show the layout with the
+  bundled AI study pictures. They are labelled as samples and are never shown to visitors
+  until someone replaces the text and ticks Show on website.
+
+Decisions
+- With the original wording the public HTML stays the same as the Django site.
+- Samples are added once (marker in schema_migration); deleting them keeps them deleted.
+
+Remaining
+- Create the GitHub repository and push (needs the owner's go-ahead).
+
 ## 2026-12-26: Owner and editor roles
 
 Completed

@@ -6,7 +6,7 @@
   {% if practice_image.asset %}{{ part("image", {image: practice_image, sizes: "100vw"}) }}{% endif %}
   <div class="inner">
     <h2 class="display">{{ site.practice_title }}</h2>
-    <div class="glass"><p>{{ site.practice_text }}</p><a href="{{ url('about') }}">About the practice ↗</a></div>
+    <div class="glass"><p>{{ site.practice_text }}</p><a href="{{ url('about') }}">{{ w.home_about_link }} ↗</a></div>
   </div>
   {% if practice_image.image_credit %}<small class="credit">{{ practice_image.image_credit }}</small>{% endif %}
 </section>
@@ -18,7 +18,7 @@
 {% include "parts/strengths.njk" %}
 {% if articles.length %}
 <section class="inner journal">
-  <div class="section-row"><h2 class="display">{{ site.articles_heading }}</h2><a class="pill" href="{{ url('blog') }}">All articles ↗</a></div>
+  <div class="section-row"><h2 class="display">{{ site.articles_heading }}</h2><a class="pill" href="{{ url('blog') }}">{{ w.home_all_articles }} ↗</a></div>
   {% include "parts/articles.njk" %}
 </section>
 {% endif %}

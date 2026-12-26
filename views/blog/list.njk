@@ -1,6 +1,6 @@
 {% extends "base.njk" %}
 {% block content %}
-{{ part("intro", {scene: "court", label: "Project guides", heading: "Blog", lead: site.blog_intro}) }}
+{{ part("intro", {scene: "court", label: w.blog_label, heading: w.blog_title, lead: site.blog_intro}) }}
 {% include "parts/search.njk" %}
 <section class="inner">{% include "parts/articles.njk" %}</section>
 {% include "parts/pagination.njk" %}

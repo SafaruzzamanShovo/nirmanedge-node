@@ -1,6 +1,6 @@
 {% extends "base.njk" %}
 {% block content %}
-{{ part("intro", {scene: "concrete", label: "People", lead: site.team_intro}) }}
+{{ part("intro", {scene: "concrete", label: w.team_label, lead: site.team_intro}) }}
 {% if groups.length %}
 <nav class="departments" aria-label="Departments">
   {% for group in groups %}<a href="#group-{{ group.id }}">{{ group.title }} <span aria-hidden="true">↓</span></a>{% endfor %}

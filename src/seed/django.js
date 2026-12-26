@@ -26,6 +26,8 @@ function fromDjango(items) {
     const row = { id: item.pk };
     if (item.fields.seed_key) row.seed_key = item.fields.seed_key;
     for (const [key, value] of Object.entries(item.fields)) {
+      // A service's group and a project's stage arrive as words; setup links them to the lists.
+      if ((table === 'service' && key === 'category') || (table === 'project' && key === 'status')) { row[key] = value; continue; }
       const name = model.byName[key] ? key : (RENAMED[key] || key);
       const field = model.byName[name];
       if (!field) continue;

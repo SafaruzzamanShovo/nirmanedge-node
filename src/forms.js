@@ -20,11 +20,11 @@ function validDate(text) {
 }
 
 const FIELDS = [
-  { name: 'name', label: 'Your name', required: true, max: 80, kind: 'text', autocomplete: 'name' },
-  { name: 'email', label: 'Email address', required: true, max: 160, kind: 'email', autocomplete: 'email' },
-  { name: 'service', label: 'Service', required: false, kind: 'select' },
-  { name: 'message', label: 'Project brief', required: true, max: 750, min: 10, kind: 'textarea', help: '10–750 characters. Leave out private records and documents.' },
-  { name: 'preferred_date', label: 'Preferred date', required: true, kind: 'date', help: 'Bangladesh time. Dates are subject to confirmation.', consultationOnly: true },
+  { name: 'name', words: 'field_name', label: 'Your name', required: true, max: 80, kind: 'text', autocomplete: 'name' },
+  { name: 'email', words: 'field_email', label: 'Email address', required: true, max: 160, kind: 'email', autocomplete: 'email' },
+  { name: 'service', words: 'field_service', label: 'Service', required: false, kind: 'select' },
+  { name: 'message', words: 'field_message', helpWords: 'field_message_help', label: 'Project brief', required: true, max: 750, min: 10, kind: 'textarea', help: '10–750 characters. Leave out private records and documents.' },
+  { name: 'preferred_date', words: 'field_date', helpWords: 'field_date_help', label: 'Preferred date', required: true, kind: 'date', help: 'Bangladesh time. Dates are subject to confirmation.', consultationOnly: true },
 ];
 
 // Check posted values. Returns { data, errors, nonField }.
@@ -61,13 +61,13 @@ function validate(body, services, consultation) {
   return { data, errors, nonField };
 }
 
-function widget(field, value, error, services) {
+function widget(field, value, error, services, w = {}) {
   const id = `id_${field.name}`;
   const described = [field.help ? `${id}_helptext` : '', error ? `${id}_error` : ''].filter(Boolean).join(' ');
   const aria = `${error ? ' aria-invalid="true"' : ''}${described ? ` aria-describedby="${described}"` : ''}`;
   const required = field.required ? ' required' : '';
   if (field.kind === 'select') {
-    const options = [['', 'General enquiry'], ...services.map((s) => [s.slug, s.title])]
+    const options = [['', w.field_service_empty || 'General enquiry'], ...services.map((s) => [s.slug, s.title])]
       .map(([key, label]) => `  <option value="${esc(key)}"${key === (value || '') ? ' selected' : ''}>${esc(label)}</option>`)
       .join('\n\n');
     return `<select name="${field.name}"${aria} id="${id}">\n${options}\n\n</select>`;
@@ -81,17 +81,18 @@ function widget(field, value, error, services) {
 }
 
 // Everything the contact template needs to draw the form.
-function present({ data = {}, errors = {}, nonField = [] }, services, consultation) {
+function present({ data = {}, errors = {}, nonField = [] }, services, consultation, w = {}) {
   const fields = FIELDS.filter((f) => consultation || !f.consultationOnly).map((field) => {
     const error = errors[field.name];
+    const help = (field.helpWords && w[field.helpWords]) || field.help || '';
     return {
       name: field.name,
-      label: field.label,
+      label: w[field.words] || field.label,
       required: field.required,
-      help: field.help || '',
+      help,
       id: `id_${field.name}`,
       error: error || '',
-      widget: widget(field, data[field.name] || '', error, services),
+      widget: widget({ ...field, help }, data[field.name] || '', error, services, w),
       errorList: error ? `<ul class="errorlist" id="id_${field.name}_error"><li>${esc(error)}</li></ul>` : '',
     };
   });

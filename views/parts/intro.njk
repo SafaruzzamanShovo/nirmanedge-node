@@ -6,5 +6,5 @@
     {% set name = heading or title %}<h1>{{ name }}{% if ".?!".indexOf(name | lastchar) == -1 %}<span class="dot">.</span>{% endif %}</h1>
   </div>
   {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
-  {% if scene %}<small class="credit">AI architectural study</small>{% endif %}
+  {% if scene %}<small class="credit">{{ w.study_credit }}</small>{% endif %}
 </header>

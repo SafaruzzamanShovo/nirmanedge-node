@@ -1,5 +1,5 @@
 <div class="blank" role="status">
-  <h2>No matching {{ section }}.</h2>
-  <p>Try a shorter search or clear the filters.</p>
-  <a class="textlink" href="{{ path }}">Clear filters ↗</a>
+  <h2>{% if section == "projects" %}{{ w.empty_projects }}{% else %}{{ w.empty_articles }}{% endif %}</h2>
+  <p>{{ w.empty_text }}</p>
+  <a class="textlink" href="{{ path }}">{{ w.empty_clear }} ↗</a>
 </div>

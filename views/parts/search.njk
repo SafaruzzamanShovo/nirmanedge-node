@@ -1,16 +1,16 @@
 <details class="refine" {% if rawQuery %}open{% endif %}>
-<summary>Search and filter</summary>
+<summary>{{ w.search_summary }}</summary>
 <form class="lookup" method="get" role="search">
-  <label>Search<input name="q" type="search" maxlength="100" value="{{ query.q }}"></label>
-  <label>Category<select name="category"><option value="">All categories</option>
+  <label>{{ w.search_label }}<input name="q" type="search" maxlength="100" value="{{ query.q }}"></label>
+  <label>{{ w.search_category }}<select name="category"><option value="">{{ w.search_all_categories }}</option>
     {% for c in categories %}<option value="{{ c.slug }}"{% if query.category == c.slug %} selected{% endif %}>{{ c.title }}</option>{% endfor %}
   </select></label>
-  {% if statuses %}<label>Status<select name="status"><option value="">All statuses</option>
+  {% if statuses %}<label>{{ w.search_status }}<select name="status"><option value="">{{ w.search_all_statuses }}</option>
     {% for key, label in statuses %}<option value="{{ key }}"{% if query.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
   </select></label>{% endif %}
-  {% if tags and tags.length %}<label>Topic<select name="tag"><option value="">All topics</option>
+  {% if tags and tags.length %}<label>{{ w.search_topic }}<select name="tag"><option value="">{{ w.search_all_topics }}</option>
     {% for tag in tags %}<option value="{{ tag.slug }}"{% if query.tag == tag.slug %} selected{% endif %}>{{ tag.title }}</option>{% endfor %}
   </select></label>{% endif %}
-  <button class="solid">Apply</button><a class="textlink" href="{{ path }}">Reset</a>
+  <button class="solid">{{ w.search_apply }}</button><a class="textlink" href="{{ path }}">{{ w.search_reset }}</a>
 </form>
 </details>

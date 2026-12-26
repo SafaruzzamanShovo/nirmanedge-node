@@ -114,3 +114,6 @@ tr.unread th, tr.unread td { font-weight: 700; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .row-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .row-actions form { margin: 0; }
+.jump { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: 0 0 1rem; }
+.tag-changed { display: inline-block; font-size: .7rem; font-weight: 700; color: var(--ok); border: 1px solid var(--ok); border-radius: 3px; padding: 0 .3rem; margin-left: .3rem; }
+.sticky-save { position: sticky; bottom: 0; background: var(--paper); padding: .75rem 0; border-top: 1px solid var(--line); }

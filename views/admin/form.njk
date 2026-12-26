@@ -4,6 +4,7 @@
 <div class="heading-row">
   <h1>{% if m.singleton %}{{ m.title }}{% elif record.id %}{{ record.title or record.name }}{% else %}Add {{ m.singular }}{% endif %}</h1>
   {% if viewUrl %}<a class="button" href="{{ viewUrl }}" target="_blank" rel="noopener">View on website<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+  {% if previewUrl %}<a class="button" href="{{ previewUrl }}" target="_blank" rel="noopener">Preview hidden page<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
 </div>
 {% if not m.singleton %}<p><a href="{{ base }}/m/{{ m.key }}">← All {{ m.title | lower }}</a></p>{% endif %}
 

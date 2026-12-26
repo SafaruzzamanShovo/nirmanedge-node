@@ -14,6 +14,7 @@ const session = require('../session');
 const uploads = require('../uploads');
 const { ASSETS } = require('../images');
 const { config } = require('../config');
+const words = require('../wording');
 const { tellOffice } = require('../mail');
 
 // A small preview of a built-in picture. Portraits are a single file.
@@ -55,7 +56,7 @@ router.use((req, res, next) => {
 
 // What only owners may open: staff accounts and the contact details and page texts.
 const OWNER_SECTIONS = new Set(['site_settings']);
-const ownerOnly = (path) => /^\/users(\/|$)/.test(path) || /^\/m\/site_settings(\/|$)/.test(path);
+const ownerOnly = (path) => /^\/(users|wording)(\/|$)/.test(path) || /^\/m\/site_settings(\/|$)/.test(path);
 const ROLES = [['editor', 'Editor: content and messages'], ['owner', 'Owner: everything, including staff accounts']];
 
 async function menu(role) {
@@ -63,10 +64,12 @@ async function menu(role) {
   for (const key of ['inquiry', 'consultation_request']) {
     unread[key] = (await one(`SELECT count(*)::int AS count FROM ${key} WHERE NOT is_read`)).count;
   }
-  return MENU.map(([label, keys]) => ({
-    label, items: keys.filter((key) => role === 'owner' || !OWNER_SECTIONS.has(key))
-      .map((key) => ({ key, title: MODELS[key].title, unread: unread[key] || 0 })),
-  }));
+  return MENU.map(([label, keys]) => {
+    const items = keys.filter((key) => role === 'owner' || !OWNER_SECTIONS.has(key))
+      .map((key) => ({ key, href: `/m/${key}`, title: MODELS[key].title, unread: unread[key] || 0 }));
+    if (label === 'Website' && role === 'owner') items.splice(1, 0, { key: 'wording', href: '/wording', title: 'Page wording', unread: 0 });
+    return { label, items };
+  });
 }
 
 async function show(req, res, template, context = {}, status = 200) {
@@ -78,7 +81,7 @@ async function show(req, res, template, context = {}, status = 200) {
     owner: Boolean(req.user && req.user.role === 'owner'),
     roles: ROLES,
     waiting: req.user && req.user.role === 'owner' ? (await one('SELECT count(*)::int AS count FROM admin_user WHERE NOT approved')).count : 0,
-    current: context.m ? context.m.key : '',
+    current: context.current || (context.m ? context.m.key : ''),
   };
   await session.save(req, res);
   res.status(status).type('html').send(render(`admin/${template}.njk`, values));
@@ -277,6 +280,33 @@ router.post('/users/:id/delete', form, checkCsrf, wrap(async (req, res, next) =>
   return back(req, res, '/admin/users', `${person.username} is deleted.`);
 }));
 
+// --- Page wording (owners) -------------------------------------------------------
+
+router.get('/wording', wrap(async (req, res) => {
+  const saved = Object.fromEntries((await rows('SELECT key, value FROM site_text')).map((r) => [r.key, r.value]));
+  return show(req, res, 'wording', { groups: words.GROUPS, saved, current: 'wording' });
+}));
+
+router.post('/wording', form, checkCsrf, wrap(async (req, res) => {
+  let changed = 0;
+  for (const entry of words.ENTRIES) {
+    const raw = typeof req.body[entry.key] === 'string' ? req.body[entry.key] : '';
+    const value = raw.replace(/\r\n/g, '\n').trim().slice(0, words.MAX_LENGTH);
+    // Empty or the same as the original: keep the original wording.
+    if (!value || value === entry.value) {
+      changed += (await query('DELETE FROM site_text WHERE key = $1', [entry.key])).rowCount || 0;
+    } else {
+      await query(
+        `INSERT INTO site_text (key, value) VALUES ($1, $2)
+         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+        [entry.key, value],
+      );
+      changed += 1;
+    }
+  }
+  return back(req, res, '/admin/wording', changed ? 'The page wording is saved.' : 'Nothing was changed.');
+}));
+
 // --- Website sections ----------------------------------------------------------
 
 function section(req) {
@@ -284,6 +314,8 @@ function section(req) {
 }
 
 const recordId = (req) => (/^\d+$/.test(req.params.id) ? Number(req.params.id) : 0);
+
+const PREVIEWABLE = new Set(['project', 'service', 'article']);
 
 async function pageFor(m, record) {
   if (!m.page || !record.id || !record.is_published) return '';
@@ -329,6 +361,9 @@ async function editPage(req, res, m, record, extra = {}, status = 200) {
     errors: {}, nonField: [], statuses: STATUS,
     local: records.toLocalInput, showDate: records.showDate,
     viewUrl: await pageFor(m, record),
+    // Hidden or scheduled pages can be checked before they go public.
+    previewUrl: PREVIEWABLE.has(m.key) && record.id && record.slug && !(record.is_published && new Date(record.publish_at) <= new Date())
+      ? `${m.page(record)}?preview` : '',
     imageUrl: record.image ? `/media/${record.image}` : '',
     builtIn: preview(record.bundled_image),
     ...extra,

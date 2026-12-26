@@ -5,11 +5,11 @@
     {% if advisor.asset %}<div class="advisor-figure">{{ part("image", {image: advisor, priority: true}) }}</div>
     {% else %}<div class="advisor-figure" aria-hidden="true"><span class="initials">{{ advisor.initials }}</span></div>{% endif %}
     <div class="advisor-copy">
-      <p class="tag"><a href="{{ url('team') }}">Our team /</a> {{ advisor.role }}</p>
+      <p class="tag"><a href="{{ url('team') }}">{{ w.advisor_parent }} /</a> {{ advisor.role }}</p>
       <h1 class="display">{{ advisor.title }}</h1>
       <p class="where">{{ advisor.role }}, {{ site.title }} · {{ site.location }}</p>
       {% if advisor.description %}{{ advisor.description | linebreaks }}{% endif %}
-      <a class="pill" href="{{ url('team') }}">Meet our team ↗</a>
+      <a class="pill" href="{{ url('team') }}">{{ w.advisor_team_link }} ↗</a>
     </div>
   </div>
   <div class="advisor-creds">

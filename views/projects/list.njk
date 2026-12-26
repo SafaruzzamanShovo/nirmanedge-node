@@ -1,6 +1,6 @@
 {% extends "base.njk" %}
 {% block content %}
-{{ part("intro", {drawn: true, label: "Portfolio", heading: "Projects", lead: "See each project from the street, from above and in detail. Check its location and current stage."}) }}
+{{ part("intro", {drawn: true, label: w.projects_label, heading: w.projects_title, lead: w.projects_intro}) }}
 {% include "parts/search.njk" %}
 {% include "parts/project.njk" %}
 {% include "parts/pagination.njk" %}

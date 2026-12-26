@@ -3,7 +3,7 @@
   <div class="inner head">
     <div><p class="tag">{{ item.status_label }} · {{ item.year }}</p><h2 class="display">{{ item.title }}</h2></div>
     <p>{{ item.summary }}</p>
-    <a class="pill" href="{{ url('project', item.slug) }}">View {% if item.status == 'proposed' %}proposal{% else %}project{% endif %} ↗</a>
+    <a class="pill" href="{{ url('project', item.slug) }}">{{ item.button_label }} ↗</a>
   </div>
   {% if item.gallery.length %}<div class="film" tabindex="0" role="region" aria-label="{{ item.title }} views">
     {% for view in item.gallery %}<figure>{{ part("image", {image: view, sizes: "(max-width: 900px) 100vw, 70vw"}) }}<figcaption>{{ view.title }}</figcaption></figure>{% endfor %}

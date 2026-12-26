@@ -10,7 +10,7 @@
   {% if m.inbox %}
   <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">Any</option>{% for key, label in statuses %}<option value="{{ key }}"{% if filters.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
   <label class="check"><input type="checkbox" name="unread" value="yes"{% if filters.unread == 'yes' %} checked{% endif %}> Unread only</label>
-  {% else %}
+  {% elif m.byName.is_published %}
   <div class="field"><label for="shown">On website</label><select id="shown" name="shown"><option value="">Any</option><option value="yes"{% if filters.shown == 'yes' %} selected{% endif %}>Shown</option><option value="no"{% if filters.shown == 'no' %} selected{% endif %}>Hidden</option></select></div>
   {% endif %}
   <button>Filter</button>

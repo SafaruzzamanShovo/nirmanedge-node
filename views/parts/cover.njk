@@ -28,8 +28,8 @@
     <h1><span class="line">{{ site.headline }}</span><br><span class="line"><em>{{ site.emphasis }}</em><span class="dot">.</span></span></h1>
     <p class="hero-summary">{{ site.hero_text }}</p>
     <div class="hero-actions">
-      <a href="#expertise" class="solid">Explore services <span aria-hidden="true">↓</span></a>
-      <a href="{{ url('projects') }}" class="textlink">View projects <span aria-hidden="true">↗</span></a>
+      <a href="#expertise" class="solid">{{ w.hero_services_button }} <span aria-hidden="true">↓</span></a>
+      <a href="{{ url('projects') }}" class="textlink">{{ w.hero_projects_link }} <span aria-hidden="true">↗</span></a>
     </div>
   </div>
   <div class="rail">

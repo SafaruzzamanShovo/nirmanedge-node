@@ -33,10 +33,7 @@ function person(record) {
   return record;
 }
 
-const STATUS_LABELS = { proposed: 'Proposed', ongoing: 'Ongoing', completed: 'Completed' };
-
 function decorateProject(project) {
-  project.status_label = STATUS_LABELS[project.status] || project.status;
   const suffix = ` The project page lists ${project.year}.`;
   project.summary = project.description.endsWith(suffix) ? project.description.slice(0, -suffix.length) : project.description;
   project.public_client = project.client_permission ? project.client_name : '';
@@ -73,20 +70,34 @@ async function heroSlides() {
   return slides;
 }
 
+// A service carries its group's name as "category", the name the templates use.
+const SERVICE_SELECT = `SELECT s.*, g.title AS category FROM service s JOIN service_group g ON g.id = s.group_id`;
+
 async function services() {
-  return list('service');
+  return rows(`${SERVICE_SELECT} WHERE ${VISIBLE('s.')} ORDER BY s.position, s.id`);
 }
 
-async function service(slug) {
-  const item = await one(`SELECT * FROM service WHERE slug = $1 AND ${VISIBLE()}`, [slug]);
+// The buttons on the Services page: groups that have a visible service.
+async function serviceGroups() {
+  return rows(`SELECT g.* FROM service_group g WHERE EXISTS (SELECT 1 FROM service s WHERE s.group_id = g.id AND ${VISIBLE('s.')})
+    ORDER BY g.position, g.id`);
+}
+
+// preview: staff may see a hidden page before it goes public.
+async function service(slug, { preview = false } = {}) {
+  const item = await one(`${SERVICE_SELECT} WHERE s.slug = $1${preview ? '' : ` AND ${VISIBLE('s.')}`}`, [slug]);
   if (!item) return null;
   item.gallery = (await rows(`SELECT * FROM service_image WHERE service_id = $1 AND ${VISIBLE()} ${ORDER}`, [item.id])).map(illustrate);
-  item.related = await rows(`SELECT id, title, slug, seed_key FROM service WHERE category = $1 AND id <> $2 AND ${VISIBLE()} ${ORDER}`, [item.category, item.id]);
+  item.related = await rows(`SELECT id, title, slug, seed_key FROM service WHERE group_id = $1 AND id <> $2 AND ${VISIBLE()} ${ORDER}`, [item.group_id, item.id]);
   return item;
 }
 
-const PROJECT_SELECT = `SELECT p.*, c.title AS category_title, c.slug AS category_slug
-  FROM project p LEFT JOIN project_category c ON c.id = p.category_id
+// A project carries its stage as status (the stage's web name), status_label and button_label.
+const PROJECT_FROM = `SELECT p.*, c.title AS category_title, c.slug AS category_slug,
+    st.slug AS status, st.title AS status_label, st.button_label
+  FROM project p JOIN project_stage st ON st.id = p.stage_id
+  LEFT JOIN project_category c ON c.id = p.category_id`;
+const PROJECT_SELECT = `${PROJECT_FROM}
   WHERE ${VISIBLE('p.')} AND (p.category_id IS NULL OR (${VISIBLE('c.')}))`;
 
 async function withGalleries(projects) {
@@ -112,7 +123,7 @@ async function projects({ q = '', status = '', category = '', page = 1, size = 6
     const n = `$${params.length}`;
     where.push(`(p.title ILIKE ${n} OR p.description ILIKE ${n} OR p.location ILIKE ${n} OR p.project_type ILIKE ${n})`);
   }
-  if (status) { params.push(status); where.push(`p.status = $${params.length}`); }
+  if (status) { params.push(status); where.push(`st.slug = $${params.length}`); }
   if (category) { params.push(category); where.push(`c.slug = $${params.length}`); }
   const filter = where.length ? ` AND ${where.join(' AND ')}` : '';
   return paginate(`${PROJECT_SELECT}${filter}`, 'ORDER BY p.position, p.id', params, page, size, withGalleries);
@@ -122,8 +133,9 @@ async function firstProjects(limit) {
   return withGalleries(await rows(`${PROJECT_SELECT} ORDER BY p.position, p.id LIMIT ${Number(limit)}`));
 }
 
-async function project(slug) {
-  const [item] = await withGalleries(await rows(`${PROJECT_SELECT} AND p.slug = $1`, [slug]));
+async function project(slug, { preview = false } = {}) {
+  const select = preview ? `${PROJECT_FROM} WHERE true` : PROJECT_SELECT;
+  const [item] = await withGalleries(await rows(`${select} AND p.slug = $1`, [slug]));
   if (!item) return null;
   item.public_services = await rows(
     `SELECT s.title, s.slug FROM service s JOIN project_service ps ON ps.service_id = s.id
@@ -148,8 +160,9 @@ async function advisor() {
   return person(await one(`SELECT * FROM advisor WHERE ${VISIBLE()} ${ORDER} LIMIT 1`));
 }
 
-const ARTICLE_SELECT = `SELECT a.*, c.title AS category_title, c.slug AS category_slug
-  FROM article a JOIN blog_category c ON c.id = a.category_id
+const ARTICLE_FROM = `SELECT a.*, c.title AS category_title, c.slug AS category_slug
+  FROM article a JOIN blog_category c ON c.id = a.category_id`;
+const ARTICLE_SELECT = `${ARTICLE_FROM}
   WHERE ${VISIBLE('a.')} AND ${VISIBLE('c.')}`;
 const ARTICLE_ORDER = 'ORDER BY a.position, a.publish_at DESC, a.id DESC';
 
@@ -182,8 +195,8 @@ async function firstArticles(limit) {
   return (await rows(`${ARTICLE_SELECT} ${ARTICLE_ORDER} LIMIT ${Number(limit)}`)).map(decorateArticle);
 }
 
-async function article(slug) {
-  const item = await one(`${ARTICLE_SELECT} AND a.slug = $1`, [slug]);
+async function article(slug, { preview = false } = {}) {
+  const item = await one(`${preview ? `${ARTICLE_FROM} WHERE true` : ARTICLE_SELECT} AND a.slug = $1`, [slug]);
   if (!item) return null;
   decorateArticle(item);
   item.sections = sections(item.body);
@@ -209,13 +222,18 @@ async function paginate(select, order, params, requested, size, decorate) {
 
 const likeEscape = (text) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
 
+async function stages() {
+  return rows('SELECT slug, title FROM project_stage ORDER BY position, id');
+}
+
 async function publishedSlugs(table) {
   if (table === 'project') return (await rows(`SELECT p.slug FROM (${PROJECT_SELECT}) p ORDER BY p.position, p.id`)).map((r) => r.slug);
   if (table === 'article') return (await rows(`SELECT a.slug FROM (${ARTICLE_SELECT}) a ORDER BY a.position, a.id`)).map((r) => r.slug);
+  if (table === 'service') return (await services()).map((r) => r.slug);
   return (await rows(`SELECT slug FROM ${table} WHERE ${VISIBLE()} ${ORDER}`)).map((r) => r.slug);
 }
 
 module.exports = {
   VISIBLE, site, list, heroSlides, services, service, projects, firstProjects, project, projectBySeed,
-  team, advisor, articles, firstArticles, article, publishedSlugs, illustrate, lines, STATUS_LABELS,
+  team, advisor, articles, firstArticles, article, publishedSlugs, illustrate, lines, serviceGroups, stages,
 };

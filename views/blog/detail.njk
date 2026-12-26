@@ -1,11 +1,11 @@
 {% extends "base.njk" %}
 {% block content %}
 <article class="essay">
-  {{ part("intro", {parent: "blog", parent_label: "Blog", label: article.category.title, heading: article.title, lead: article.description}) }}
+  {{ part("intro", {parent: "blog", parent_label: w.blog_title, label: article.category.title, heading: article.title, lead: article.description}) }}
   {{ part("study", {image: article, priority: true}) }}
   <div class="inner pair">
     <nav aria-label="Article sections" class="guide-index">
-      <p class="tag">In this guide</p>
+      <p class="tag">{{ w.guide_index }}</p>
       {% for heading, text in article.sections %}{% if heading %}<a href="#section-{{ loop.index }}">{{ heading }}</a>{% endif %}{% endfor %}
     </nav>
     <div class="prose reading">
@@ -13,7 +13,7 @@
       {% if heading %}<h2 id="section-{{ loop.index }}">{{ heading }}</h2>{% endif %}<p>{{ text }}</p>
       {% endfor %}
       {% for tag in article.public_tags %}<a class="textlink" href="{{ url('blog') }}?tag={{ tag.slug }}">{{ tag.title }}</a>{% endfor %}
-      <a href="{{ url('blog') }}" class="pill">Back to blog ↗</a>
+      <a href="{{ url('blog') }}" class="pill">{{ w.back_to_blog }} ↗</a>
     </div>
   </div>
 </article>

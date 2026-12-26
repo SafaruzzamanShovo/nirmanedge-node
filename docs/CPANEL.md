@@ -81,12 +81,22 @@ Sign-in needs HTTPS: the admin cookie is sent only over secure connections.
 ## Owners and editors
 
 - **Owner**: everything, including staff accounts (add, approve, block, delete, change
-  roles) and the contact details and page texts. The account from `ADMIN_USERNAME` is an owner.
+  roles), the contact details, page texts and page wording. The account from `ADMIN_USERNAME` is an owner.
 - **Editor**: projects and photos, services, team, advisors, homepage pictures, principles,
   steps, client reasons, blog and messages. Cannot see staff accounts or the site texts.
 
 Accounts from the sign-up page start as editors. An owner can make someone an owner on
 the **Staff** page. Nobody can change their own role, so there is always an owner.
+
+## Changing the words on the website
+
+Owners can open **Page wording** (under Website) to change the menu names, buttons,
+headings, form labels and Google titles. Empty a field to bring back the original.
+**Service groups** and **Project stages** can be renamed and reordered like any other list.
+Hidden projects, services and blog posts have a **Preview hidden page** button.
+
+The two **Sample project** entries are hidden examples. Replace their text and photos with a
+real project and tick **Show on website**, or delete them.
 
 ## Admin sign-up
 

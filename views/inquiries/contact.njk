@@ -1,24 +1,24 @@
 {% extends "base.njk" %}
 {% block content %}
 {% if consultation %}
-  {{ part("intro", {scene: "dusk", label: "Contact", heading: "Request a consultation", lead: site.contact_intro}) }}
+  {{ part("intro", {scene: "dusk", label: w.contact_label, heading: w.consult_title, lead: site.contact_intro}) }}
 {% else %}
-  {{ part("intro", {scene: "dusk", label: "Contact", heading: site.contact_heading, lead: site.contact_intro}) }}
+  {{ part("intro", {scene: "dusk", label: w.contact_label, heading: site.contact_heading, lead: site.contact_intro}) }}
 {% endif %}
 <div class="inner contact">
   <address id="office">
     <div class="direct">
       <h2>{{ site.whatsapp_heading }}</h2>
       <p>{{ site.whatsapp_text }}</p>
-      {{ part("whatsapp", {label: "Start WhatsApp chat"}) }}
+      {{ part("whatsapp", {label: w.whatsapp_contact_button}) }}
     </div>
-    <h2 class="tag">Call or write</h2>
+    <h2 class="tag">{{ w.call_or_write }}</h2>
     {% for phone in site.phones | splitlines %}<a href="tel:{{ phone | cut(' ') }}">{{ phone }}</a>{% endfor %}
     <a href="mailto:{{ site.email }}">{{ site.email }}</a>
     <div class="office-card">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      <div><h2 class="tag">Cumilla office</h2><p>{{ site.address }}</p></div>
-      <a class="solid" href="https://www.google.com/maps/search/?api=1&amp;query={{ site.address | djurlencode }}" target="_blank" rel="noopener">Get directions ↗<span class="sr-only"> (opens Google Maps in a new tab)</span></a>
+      <div><h2 class="tag">{{ w.office_label }}</h2><p>{{ site.address }}</p></div>
+      <a class="solid" href="https://www.google.com/maps/search/?api=1&amp;query={{ site.address | djurlencode }}" target="_blank" rel="noopener">{{ w.directions }} ↗<span class="sr-only"> (opens Google Maps in a new tab)</span></a>
     </div>
   </address>
   <form id="enquiry-form" method="post" action="{{ path }}#result" novalidate>
@@ -26,16 +26,16 @@
     <input type="hidden" name="website" id="id_website">
     <div id="result" tabindex="-1">
       {% for message in messages %}<p class="confirmation" role="status">{{ message }}</p>{% endfor %}
-      <h2>{% if consultation %}Choose a date{% else %}What are you planning?{% endif %}</h2>
-      <p>Tell us where the site is and what you need help with. We store your details to reply. Leave out confidential information.</p>
+      <h2>{% if consultation %}{{ w.consult_form_heading }}{% else %}{{ w.contact_form_heading }}{% endif %}</h2>
+      <p>{{ w.form_privacy }}</p>
       {% if consultation %}
-        <a class="textlink" href="{{ url('contact') }}">General enquiry ↗</a>
+        <a class="textlink" href="{{ url('contact') }}">{{ w.general_enquiry_link }} ↗</a>
       {% else %}
-        <a class="textlink" href="{{ url('consultation') }}?service={{ form.service | djurlencode }}">Request a consultation ↗</a>
+        <a class="textlink" href="{{ url('consultation') }}?service={{ form.service | djurlencode }}">{{ w.consult_link }} ↗</a>
       {% endif %}
       {% if form.hasErrors %}
         <div role="alert">
-          <p>Check your details</p>
+          <p>{{ w.check_details }}</p>
           {{ form.nonField | safe }}
           {% for field in form.fields %}{% if field.error %}<a class="error" href="#{{ field.id }}">{{ field.label }} — {{ field.error }}</a>{% endif %}{% endfor %}
         </div>
@@ -43,13 +43,13 @@
     </div>
     {% for field in form.fields %}
       <div class="field field-{{ field.name }}">
-        <label for="{{ field.id }}">{{ field.label }}:</label>{% if not field.required %}<small>Optional</small>{% endif %}
+        <label for="{{ field.id }}">{{ field.label }}:</label>{% if not field.required %}<small>{{ w.optional }}</small>{% endif %}
         {% if field.help %}<small id="{{ field.id }}_helptext">{{ field.help }}</small>{% endif %}
         {{ field.widget | safe }}
         {{ field.errorList | safe }}
       </div>
     {% endfor %}
-    <button class="solid" type="submit">{% if consultation %}Request consultation{% else %}Send enquiry{% endif %} →</button>
+    <button class="solid" type="submit">{% if consultation %}{{ w.send_consultation }}{% else %}{{ w.send_enquiry }}{% endif %} →</button>
   </form>
 </div>
 {% endblock %}

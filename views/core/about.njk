@@ -1,13 +1,13 @@
 {% extends "base.njk" %}
 {% block content %}
-{{ part("intro", {scene: "dusk", label: "The practice", heading: "About us", lead: site.description}) }}
+{{ part("intro", {scene: "dusk", label: w.about_label, heading: w.about_title, lead: site.description}) }}
 <section class="inner story split">
   {{ part("study") }}
   <div>
     <h2 class="display">{{ site.about_heading }}</h2>
     {{ site.about_text | linebreaks }}
-    <a class="pill" href="{{ url('services') }}">Explore services ↗</a>
-    <a class="pill" href="{{ url('team') }}">Meet the team ↗</a>
+    <a class="pill" href="{{ url('services') }}">{{ w.about_services_link }} ↗</a>
+    <a class="pill" href="{{ url('team') }}">{{ w.about_team_link }} ↗</a>
   </div>
 </section>
 {% include "parts/values.njk" %}

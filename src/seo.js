@@ -4,6 +4,7 @@
 const { config } = require('./config');
 const { staticUrl } = require('./render');
 const { url } = require('./urls');
+const { DEFAULTS } = require('./wording');
 
 const PAGES = {
   home: ['Engineering consultancy in Cumilla, Bangladesh',
@@ -30,6 +31,8 @@ const PARENTS = {
   article: ['blog', 'Blog'], advisor: ['team', 'Team'], consultation: ['contact', 'Contact'],
 };
 const FILTERS = ['q', 'category', 'tag', 'status'];
+// A staff preview of a hidden page is never indexed.
+const PRIVATE = [...FILTERS, 'service', 'preview'];
 const PUBLIC_ROUTES = new Set([...Object.keys(PAGES), 'service', 'project', 'article', 'advisor']);
 
 const absolute = (path) => config.publicOrigin + path;
@@ -37,7 +40,7 @@ const publicHost = (req) => config.allowIndexing && req.headers.host === new URL
 
 function indexable(req, route) {
   return publicHost(req) && ['GET', 'HEAD'].includes(req.method) && PUBLIC_ROUTES.has(route)
-    && ![...FILTERS, 'service'].some((key) => key in req.query);
+    && !PRIVATE.some((key) => key in req.query);
 }
 
 // Django's Truncator.chars: at most n characters, ending in an ellipsis when cut.
@@ -46,11 +49,11 @@ function truncate(text, n) {
   return clean.length > n ? `${clean.slice(0, n - 1)}…` : clean;
 }
 
-function metadata(req, { route, slug, site, record, title: pageTitle, page }) {
+function metadata(req, { route, slug, site, record, title: pageTitle, page, w = DEFAULTS }) {
   const brand = site ? site.brand : 'NirmanEdge';
   const company = site ? site.title : 'NirmanEdge Engineering Consultants';
   const source = route === 'home' ? site : record;
-  let [title, summary] = PAGES[route] || [pageTitle, ''];
+  let [title, summary] = PAGES[route] ? [w[`seo_${route}_title`], w[`seo_${route}_text`]] : [pageTitle, ''];
   if (source) {
     if (route === 'service') title = `${source.title} in Cumilla`;
     if (route === 'advisor') summary = `Meet ${source.title}, ${source.role} at ${company} in Cumilla.`;

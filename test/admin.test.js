@@ -73,9 +73,10 @@ test('every section list and every edit page opens', async () => {
 });
 
 test('add, edit and delete a service', async () => {
+  const review = await app.db.one("SELECT id FROM service_group WHERE title = 'Review'");
   const added = await staff.post('/admin/m/service/add', {
     title: 'Façade Review', slug: '', description: 'Checks facade drawings.', position: '20', is_published: '1',
-    publish_at: '2025-01-01T09:00', seo_title: '', meta_description: '', category: 'Review', brief: 'Bring the elevations.',
+    publish_at: '2025-01-01T09:00', seo_title: '', meta_description: '', group_id: String(review.id), brief: 'Bring the elevations.',
   }, { multipart: true, from: '/admin/m/service/add' });
   assert.equal(added.status, 303, added.text.slice(0, 300));
   const row = await app.db.one("SELECT * FROM service WHERE title = 'Façade Review'");
@@ -85,7 +86,7 @@ test('add, edit and delete a service', async () => {
 
   const edited = await staff.post(`/admin/m/service/${row.id}`, {
     title: 'Façade Review', slug: 'facade-review', description: 'Changed.', position: '20',
-    publish_at: '2025-01-01T09:00', seo_title: '', meta_description: '', category: 'Review', brief: 'Bring the elevations.',
+    publish_at: '2025-01-01T09:00', seo_title: '', meta_description: '', group_id: String(review.id), brief: 'Bring the elevations.',
   }, { multipart: true, from: `/admin/m/service/${row.id}` });
   assert.equal(edited.status, 303);
   assert.equal((await app.db.one('SELECT is_published FROM service WHERE id = $1', [row.id])).is_published, false, 'unticked box hides it');
@@ -99,8 +100,9 @@ test('add, edit and delete a service', async () => {
 });
 
 test('mistakes in the admin form are shown and nothing is saved', async () => {
+  const review = await app.db.one("SELECT id FROM service_group WHERE title = 'Review'");
   const page = await staff.post('/admin/m/service/add', {
-    title: '', slug: 'Bad Slug!', position: 'x', publish_at: 'tomorrow', category: 'Nope', brief: '',
+    title: '', slug: 'Bad Slug!', position: 'x', publish_at: 'tomorrow', group_id: '99999', brief: '',
   }, { multipart: true, from: '/admin/m/service/add' });
   assert.equal(page.status, 200);
   assert.match(page.text, /Please correct the problems below/);
@@ -110,7 +112,7 @@ test('mistakes in the admin form are shown and nothing is saved', async () => {
   assert.match(page.text, /Choose one of the options\./);
   assert.match(page.text, /id="f-title" name="title"[^>]*aria-invalid="true"/);
   const dup = await staff.post('/admin/m/service/add', {
-    title: 'Copy', slug: 'structural-design', position: '0', publish_at: '2025-01-01T09:00', category: 'Design', brief: 'x',
+    title: 'Copy', slug: 'structural-design', position: '0', publish_at: '2025-01-01T09:00', group_id: String(review.id), brief: 'x',
   }, { multipart: true, from: '/admin/m/service/add' });
   assert.match(dup.text, /Another entry already uses this web address name\./);
 });

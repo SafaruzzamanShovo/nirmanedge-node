@@ -1,0 +1,25 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Page wording{% endblock %}
+{% block content %}
+<h1>Page wording</h1>
+<p class="muted">The fixed words on the website: menu names, buttons, headings, form labels and Google titles. Change any of them and save. Empty a field to bring back the original wording, shown under each field. Company details and longer texts are under <a href="{{ base }}/m/site_settings">Contact details and texts</a>.</p>
+<nav class="jump" aria-label="Wording sections">{% for label, items in groups %}<a href="#g{{ loop.index }}">{{ label }}</a>{% endfor %}</nav>
+<form method="post" action="{{ base }}/wording">
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+  {% for label, items in groups %}
+  <fieldset class="panel" id="g{{ loop.index }}">
+    <legend>{{ label }}</legend>
+    {% for key, name, original in items %}
+    {% set value = saved[key] or original %}
+    <div class="field{% if saved[key] %} changed{% endif %}">
+      <label for="w-{{ key }}">{{ name }}{% if saved[key] %} <span class="tag-changed">changed</span>{% endif %}</label>
+      <small id="w-{{ key }}-help">Original: {{ original }}</small>
+      {% if original.length > 70 %}<textarea id="w-{{ key }}" name="{{ key }}" rows="3" maxlength="400" aria-describedby="w-{{ key }}-help">{{ value }}</textarea>
+      {% else %}<input id="w-{{ key }}" name="{{ key }}" value="{{ value }}" maxlength="400" aria-describedby="w-{{ key }}-help">{% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="actions sticky-save"><button class="primary" type="submit">Save wording</button></div>
+</form>
+{% endblock %}

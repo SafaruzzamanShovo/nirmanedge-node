@@ -33,6 +33,11 @@ const picture = (labels = {}) => [
 
 const lines = (name, label, help = 'One on each line.') => t(name, label, help, { type: 'textarea' });
 
+// Short lists of names. They have no page of their own and are always in use.
+const label = (name, labelText, help, max = 60) => t(name, labelText, help, { type: 'text', max, required: true, list: true });
+const slugField = (help) => t('slug', 'Web address name', help, { type: 'slug', max: 180 });
+const order = t('position', 'Order', 'Lower numbers show first.', { type: 'int', min: 0, list: true });
+
 const MODELS = {
   site_settings: {
     title: 'Contact details and texts', singular: 'site settings', singleton: true,
@@ -84,7 +89,7 @@ const MODELS = {
     title: 'Services', singular: 'service', page: (r) => `/services/${r.slug}`,
     fields: [
       ...content({ title: ['Service name'], description: ['Short description'] }),
-      t('category', 'Group', 'Design, Review or Site. Used by the buttons on the Services page.', { type: 'select', max: 12, required: true, list: true, choices: [['Design', 'Design'], ['Review', 'Review'], ['Site', 'Site']] }),
+      t('group_id', 'Group', 'Used by the buttons on the Services page. Edit the groups under Service groups.', { type: 'fk', ref: 'service_group', required: true, list: true, onDelete: 'restrict' }),
       t('brief', 'What the client should prepare', '', { type: 'textarea', required: true }),
     ],
     children: { model: 'service_image', key: 'service_id', label: 'Photos' },
@@ -96,13 +101,32 @@ const MODELS = {
       ...content({ title: ['Caption'] }), ...picture(),
     ],
   },
+  service_group: {
+    title: 'Service groups', singular: 'service group', protectedBy: [['service', 'group_id', 'services']],
+    fields: [
+      label('title', 'Group name', 'Shown above the service name on its page, such as Design.'),
+      slugField('Filled in for you.'),
+      label('button_label', 'Button on the Services page', 'Such as Planning a building.', 80),
+      t('description', 'Text shown when the button is chosen', '', { type: 'textarea' }),
+      order,
+    ],
+  },
+  project_stage: {
+    title: 'Project stages', singular: 'project stage', protectedBy: [['project', 'stage_id', 'projects']],
+    fields: [
+      label('title', 'Stage name', 'Such as Proposed, Ongoing or Completed.'),
+      slugField('Used in the filter on the Projects page. Filled in for you.'),
+      label('button_label', 'Button under each project', 'Such as View proposal or View project.', 80),
+      order,
+    ],
+  },
   project_category: { title: 'Building types', singular: 'building type', fields: content(), protectedBy: [['project', 'category_id', 'projects']] },
   project: {
     title: 'Projects', singular: 'project', page: (r) => `/project/${r.slug}`,
     fields: [
       ...content({ title: ['Project name'], description: ['Short description'] }),
       t('category_id', 'Type of building', '', { type: 'fk', ref: 'project_category', onDelete: 'restrict', list: true }),
-      t('status', 'Stage', '', { type: 'select', max: 12, required: true, list: true, choices: [['proposed', 'Proposed'], ['ongoing', 'Ongoing'], ['completed', 'Completed']], default: 'proposed' }),
+      t('stage_id', 'Stage', 'Edit the stages under Project stages.', { type: 'fk', ref: 'project_stage', required: true, list: true, onDelete: 'restrict' }),
       t('location', 'Location', '', { type: 'text', max: 180, required: true }),
       t('year', 'Year', '', { type: 'int', min: 1000, maxValue: 9999, required: true, list: true }),
       t('client_name', 'Client name', 'Stays private unless the next box is ticked.', { type: 'text', max: 180 }),
@@ -189,8 +213,8 @@ for (const [key, model] of Object.entries(MODELS)) {
 // The admin menu, in the order and groups of the Django admin.
 const MENU = [
   ['Inbox', ['inquiry', 'consultation_request']],
-  ['Portfolio', ['project', 'project_image', 'project_category']],
-  ['Practice', ['service', 'service_image', 'team_member', 'department', 'advisor']],
+  ['Portfolio', ['project', 'project_image', 'project_category', 'project_stage']],
+  ['Practice', ['service', 'service_image', 'service_group', 'team_member', 'department', 'advisor']],
   ['Website', ['site_settings', 'hero_slide', 'core_value', 'process_step', 'strength']],
   ['Blog', ['article', 'blog_category', 'blog_tag']],
 ];

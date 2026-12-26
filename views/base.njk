@@ -11,42 +11,43 @@
   <script defer data-motion="{{ 'build/motion.js' | static }}" src="{{ 'build/main.js' | static }}"></script>
 </head>
 <body id="top" class="{% block layout %}{% endblock %}">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{{ w.skip }}</a>
+{% if preview %}<aside class="demo-notice">Preview · Hidden from visitors until you tick “Show on website”</aside>{% endif %}
 <header class="mast">
   {% include "parts/brand.njk" %}
-  <details class="fallback-menu"><summary aria-controls="nav">Menu</summary></details>
-  <button id="menu" hidden aria-controls="nav" aria-expanded="false">Menu</button>
+  <details class="fallback-menu"><summary aria-controls="nav">{{ w.menu }}</summary></details>
+  <button id="menu" hidden aria-controls="nav" aria-expanded="false">{{ w.menu }}</button>
   <nav id="nav" aria-label="Main">
     {% for label, key in nav %}
-      <a href="{{ url(key) }}" {% if route == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ url(key) }}" {% if route == key %}aria-current="page"{% endif %}>{{ w["nav_" + key] }}</a>
     {% endfor %}
-    <a class="outline" href="{{ url('contact') }}">Start a project <span aria-hidden="true">↗</span></a>
+    <a class="outline" href="{{ url('contact') }}">{{ w.start_project }} <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
 <main id="main">
 {% block content %}{% endblock %}
 </main>
 {% if route != 'contact' and not consultation %}
-<section class="band" aria-label="Start a project">
+<section class="band" aria-label="{{ w.start_project }}">
   {% include "parts/outline.njk" %}
   <div><p class="display">{{ site.closing_heading }}</p>
   <p>{{ site.closing_text }}</p>
-  <a class="solid" href="{{ url('contact') }}">Start a project <span aria-hidden="true">↗</span></a>
+  <a class="solid" href="{{ url('contact') }}">{{ w.start_project }} <span aria-hidden="true">↗</span></a>
   {{ part("whatsapp", {label: ""}) }}</div>
 </section>
 {% endif %}
 <footer>
   <div class="sign">{% include "parts/brand.njk" %}<p>{{ site.footer_text }}</p></div>
   <nav aria-label="Footer">
-    {% for label, key in nav %}<a href="{{ url(key) }}">{{ label }}</a>{% endfor %}
-    <a href="{{ url('consultation') }}">Consultation</a>
-    <a href="{{ url('contact') }}">Contact</a>
+    {% for label, key in nav %}<a href="{{ url(key) }}">{{ w["nav_" + key] }}</a>{% endfor %}
+    <a href="{{ url('consultation') }}">{{ w.footer_consultation }}</a>
+    <a href="{{ url('contact') }}">{{ w.footer_contact }}</a>
   </nav>
-  <address><span class="office-label">Cumilla office</span>{{ site.address }}<br><a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
+  <address><span class="office-label">{{ w.office_label }}</span>{{ site.address }}<br><a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
     {% for phone in site.phones | splitlines %}<a href="tel:{{ phone | cut(' ') }}">{{ phone }}</a><br>{% endfor %}
     {{ part("whatsapp", {label: ""}) }}
   </address>
-  <div class="end"><small>© {{ year }} {{ site.title }}</small><a href="#top">Back to top ↑</a></div>
+  <div class="end"><small>© {{ year }} {{ site.title }}</small><a href="#top">{{ w.back_to_top }} ↑</a></div>
 </footer>
 </body>
 </html>

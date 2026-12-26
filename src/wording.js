@@ -1,0 +1,177 @@
+'use strict';
+// Fixed page wording that staff may change under "Page wording". Each entry has the
+// original wording as its default; an empty field in the admin brings the default back.
+// Texts already kept in "Contact details and texts" are not repeated here.
+
+const { rows } = require('./db');
+
+const GROUPS = [
+  ['Menu and every page', [
+    ['nav_about', 'Menu: About', 'About'],
+    ['nav_services', 'Menu: Services', 'Services'],
+    ['nav_projects', 'Menu: Projects', 'Projects'],
+    ['nav_team', 'Menu: Team', 'Team'],
+    ['nav_why', 'Menu: Why us', 'Why us'],
+    ['nav_blog', 'Menu: Blog', 'Blog'],
+    ['menu', 'Menu button on phones', 'Menu'],
+    ['start_project', 'Start a project button', 'Start a project'],
+    ['skip', 'Skip link for keyboard users', 'Skip to content'],
+    ['footer_consultation', 'Footer link: consultation', 'Consultation'],
+    ['footer_contact', 'Footer link: contact', 'Contact'],
+    ['office_label', 'Office label (footer and contact page)', 'Cumilla office'],
+    ['back_to_top', 'Back to top link', 'Back to top'],
+    ['whatsapp_button', 'WhatsApp button', 'Chat on WhatsApp'],
+    ['whatsapp_message', 'First WhatsApp message (visitors can edit it)', 'Hello NirmanEdge, I would like a consultation.'],
+    ['study_credit', 'Credit on the page-top pictures', 'AI architectural study'],
+  ]],
+  ['Homepage', [
+    ['hero_services_button', 'Top button: services', 'Explore services'],
+    ['hero_projects_link', 'Top link: projects', 'View projects'],
+    ['home_about_link', 'Link on the night photo', 'About the practice'],
+    ['all_services', 'All services link', 'All services'],
+    ['explore_service', 'Link under each service', 'Explore this service'],
+    ['home_team_link', 'Link beside the team', 'Team and qualifications'],
+    ['advisor_tag', 'Small line above the advisor', 'Our honourable advisor'],
+    ['advisor_button', 'Advisor button', 'See full credentials'],
+    ['advisor_experience', 'Advisor experience heading', 'Project experience'],
+    ['home_all_articles', 'Link beside the articles', 'All articles'],
+  ]],
+  ['About and Why us pages', [
+    ['about_label', 'About: small line above the title', 'The practice'],
+    ['about_title', 'About: page title', 'About us'],
+    ['about_services_link', 'About: services link', 'Explore services'],
+    ['about_team_link', 'About: team link', 'Meet the team'],
+    ['why_label', 'Why us: small line above the title', 'Our approach'],
+    ['why_services_link', 'Why us: services link', 'Compare services'],
+  ]],
+  ['Services pages', [
+    ['services_label', 'Small line above the title', 'Expertise'],
+    ['services_title', 'Page title', 'Engineering services'],
+    ['filter_all', 'First filter button', 'All services'],
+    ['model_heading', 'Building model heading', 'See how a building goes together'],
+    ['model_text', 'Building model text', 'Select a marker for the roof, glazing or slab, then reveal the finished building.'],
+    ['service_figure_caption', 'Caption under the drawing', 'Illustrative study'],
+    ['brief_tag', 'Small line above the brief', 'Project brief'],
+    ['brief_heading', 'Brief heading', 'What to prepare'],
+    ['brief_button', 'Brief button', 'Discuss this service'],
+    ['model_summary', 'Button that opens the model', 'Explore the building model'],
+    ['related_heading', 'Related services heading', 'Related services'],
+  ]],
+  ['Projects pages', [
+    ['projects_label', 'Small line above the title', 'Portfolio'],
+    ['projects_title', 'Page title', 'Projects'],
+    ['projects_intro', 'Introduction', 'See each project from the street, from above and in detail. Check its location and current stage.'],
+    ['label_location', 'Label: location', 'Location'],
+    ['label_year', 'Label: year', 'Year'],
+    ['label_type', 'Label: type (project list)', 'Type'],
+    ['label_category', 'Label: category (project page)', 'Category'],
+    ['label_stage', 'Label: stage', 'Stage'],
+    ['label_client', 'Label: client', 'Client'],
+    ['label_project_type', 'Label: project type', 'Project type'],
+    ['label_design_scope', 'Label: design scope', 'Design scope'],
+    ['no_gallery', 'When a project has no photos', 'No gallery images are published for this project.'],
+  ]],
+  ['Team and advisor pages', [
+    ['team_label', 'Team: small line above the title', 'People'],
+    ['team_title', 'Team: page title', 'Our team'],
+    ['advisor_parent', 'Advisor: link back to the team', 'Our team'],
+    ['advisor_team_link', 'Advisor: team button', 'Meet our team'],
+    ['cred_education', 'Advisor heading: education', 'Education'],
+    ['cred_experience', 'Advisor heading: experience', 'Project experience'],
+    ['cred_specialization', 'Advisor heading: specialization', 'Specialization'],
+    ['cred_training', 'Advisor heading: training', 'Training'],
+    ['cred_memberships', 'Advisor heading: memberships', 'Memberships and enlistments'],
+  ]],
+  ['Blog pages', [
+    ['blog_label', 'Small line above the title', 'Project guides'],
+    ['blog_title', 'Page title', 'Blog'],
+    ['guide_index', 'Heading of the article contents', 'In this guide'],
+    ['back_to_blog', 'Back to blog button', 'Back to blog'],
+  ]],
+  ['Search and lists', [
+    ['search_summary', 'Search box button', 'Search and filter'],
+    ['search_label', 'Search field', 'Search'],
+    ['search_category', 'Category field', 'Category'],
+    ['search_all_categories', 'Category: all', 'All categories'],
+    ['search_status', 'Status field', 'Status'],
+    ['search_all_statuses', 'Status: all', 'All statuses'],
+    ['search_topic', 'Topic field', 'Topic'],
+    ['search_all_topics', 'Topic: all', 'All topics'],
+    ['search_apply', 'Apply button', 'Apply'],
+    ['search_reset', 'Reset link', 'Reset'],
+    ['empty_projects', 'No results: projects', 'No matching projects.'],
+    ['empty_articles', 'No results: articles', 'No matching articles.'],
+    ['empty_text', 'No results: advice', 'Try a shorter search or clear the filters.'],
+    ['empty_clear', 'No results: clear link', 'Clear filters'],
+    ['previous', 'Previous page link', 'Previous'],
+    ['next', 'Next page link', 'Next'],
+  ]],
+  ['Contact and consultation pages', [
+    ['contact_label', 'Small line above the title', 'Contact'],
+    ['consult_title', 'Consultation page title', 'Request a consultation'],
+    ['whatsapp_contact_button', 'WhatsApp button', 'Start WhatsApp chat'],
+    ['call_or_write', 'Heading above phones and email', 'Call or write'],
+    ['directions', 'Directions button', 'Get directions'],
+    ['contact_form_heading', 'Form heading (contact)', 'What are you planning?'],
+    ['consult_form_heading', 'Form heading (consultation)', 'Choose a date'],
+    ['form_privacy', 'Text above the form', 'Tell us where the site is and what you need help with. We store your details to reply. Leave out confidential information.'],
+    ['consult_link', 'Link to the consultation form', 'Request a consultation'],
+    ['general_enquiry_link', 'Link to the contact form', 'General enquiry'],
+    ['check_details', 'Heading above form mistakes', 'Check your details'],
+    ['optional', 'Optional field note', 'Optional'],
+    ['field_name', 'Field: name', 'Your name'],
+    ['field_email', 'Field: email', 'Email address'],
+    ['field_service', 'Field: service', 'Service'],
+    ['field_service_empty', 'Service: no service chosen', 'General enquiry'],
+    ['field_message', 'Field: message', 'Project brief'],
+    ['field_message_help', 'Message help', '10–750 characters. Leave out private records and documents.'],
+    ['field_date', 'Field: date', 'Preferred date'],
+    ['field_date_help', 'Date help', 'Bangladesh time. Dates are subject to confirmation.'],
+    ['send_enquiry', 'Send button (contact)', 'Send enquiry'],
+    ['send_consultation', 'Send button (consultation)', 'Request consultation'],
+    ['thanks_enquiry', 'Thank-you message (contact)', 'Thank you. We received your enquiry.'],
+    ['thanks_consultation', 'Thank-you message (consultation)', 'Your consultation request was received. The date is not yet confirmed.'],
+  ]],
+  ['Error pages', [
+    ['e404_heading', 'Page not found: heading', 'Page not found.'],
+    ['e404_text', 'Page not found: text', 'Check the address or start again from the homepage.'],
+    ['e500_heading', 'Server error: heading', 'Something went wrong.'],
+    ['e500_text', 'Server error: text', 'The server could not complete your request. Please try again in a few minutes.'],
+    ['return_home', 'Return home link', 'Return home'],
+    ['contact_office', 'Contact link', 'Contact the office'],
+  ]],
+  ['Google titles and descriptions', [
+    ['seo_home_title', 'Homepage: title', 'Engineering consultancy in Cumilla, Bangladesh'],
+    ['seo_home_text', 'Homepage: description', 'Discuss structural design, architecture, site investigation and construction management with NirmanEdge Engineering Consultants in Cumilla.'],
+    ['seo_about_title', 'About: title', 'About NirmanEdge Engineering Consultants'],
+    ['seo_about_text', 'About: description', 'Learn how our Cumilla practice connects land surveying, soil investigation, architecture and structural design.'],
+    ['seo_services_title', 'Services: title', 'Engineering and architectural services'],
+    ['seo_services_text', 'Services: description', 'Compare design, assessment and site services in Cumilla and find out what to bring to your first discussion.'],
+    ['seo_projects_title', 'Projects: title', 'Engineering projects and proposals'],
+    ['seo_projects_text', 'Projects: description', 'Explore the project portfolio by category and stage. Review locations, proposal images and project details.'],
+    ['seo_team_title', 'Team: title', 'Our engineering and architecture team'],
+    ['seo_team_text', 'Team: description', 'Meet the people working in management, engineering, building services, architecture and quality control at NirmanEdge.'],
+    ['seo_why_title', 'Why us: title', 'How we approach a building project'],
+    ['seo_why_text', 'Why us: description', 'Find out where to begin with a building project, from reviewing the site to choosing the right design services.'],
+    ['seo_blog_title', 'Blog: title', 'Building design and project guides'],
+    ['seo_blog_text', 'Blog: description', 'Read practical guides to preparing a project brief and understanding a building design proposal.'],
+    ['seo_contact_title', 'Contact: title', 'Contact our Cumilla office'],
+    ['seo_contact_text', 'Contact: description', 'Find the NirmanEdge office in Kandirpar, Cumilla. Call, email, use WhatsApp or send an engineering enquiry.'],
+    ['seo_consultation_title', 'Consultation: title', 'Request an engineering consultation'],
+    ['seo_consultation_text', 'Consultation: description', 'Tell the Cumilla team about your project, choose a service and suggest a consultation date.'],
+  ]],
+];
+
+const ENTRIES = GROUPS.flatMap(([group, items]) => items.map(([key, label, value]) => ({ group, key, label, value })));
+const DEFAULTS = Object.fromEntries(ENTRIES.map((e) => [e.key, e.value]));
+const MAX_LENGTH = 400;
+
+// The wording in use: the defaults with any changes saved in the admin.
+async function wording() {
+  const changed = await rows('SELECT key, value FROM site_text');
+  const result = { ...DEFAULTS };
+  for (const { key, value } of changed) if (key in DEFAULTS && value.trim()) result[key] = value;
+  return result;
+}
+
+module.exports = { GROUPS, ENTRIES, DEFAULTS, MAX_LENGTH, wording };

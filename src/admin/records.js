@@ -65,7 +65,7 @@ async function list(m, { q = '', shown = '', status = '', unread = '', page = 1 
     params.push(`%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
     where.push(m.inbox ? `(name ILIKE $1 OR email ILIKE $1 OR message ILIKE $1)` : `title ILIKE $1`);
   }
-  if (m.content && (shown === 'yes' || shown === 'no')) where.push(shown === 'yes' ? 'is_published' : 'NOT is_published');
+  if (m.byName.is_published && (shown === 'yes' || shown === 'no')) where.push(shown === 'yes' ? 'is_published' : 'NOT is_published');
   if (m.inbox && status && m.byName.status.choices.some(([key]) => key === status)) {
     params.push(status);
     where.push(`status = $${params.length}`);
