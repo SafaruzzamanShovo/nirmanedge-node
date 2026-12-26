@@ -27,6 +27,8 @@ const config = {
   trustProxy: flag(env.TRUST_PROXY),
   // Cookies only over HTTPS. Turn off only for a local test over plain http.
   secureCookies: env.SECURE_COOKIES === undefined ? production : flag(env.SECURE_COOKIES),
+  // The admin sign-up page. ADMIN_SIGNUP=false removes it.
+  adminSignup: env.ADMIN_SIGNUP === undefined ? true : flag(env.ADMIN_SIGNUP),
   inquiryLimit: 5,
   inquiryWindowSeconds: 900,
   mail: {

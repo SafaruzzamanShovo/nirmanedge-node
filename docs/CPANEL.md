@@ -51,7 +51,7 @@ that folder.)
 | `ALLOW_INDEXING` | `true` on the real site, `false` on a test subdomain |
 | `MEDIA_ROOT` | `/home/YOUR_CPANEL_USER/nirmanedge-media` |
 | `ADMIN_USERNAME` | Your staff username |
-| `ADMIN_PASSWORD` | A new password, at least 10 characters, not only numbers |
+| `ADMIN_PASSWORD` | A new password: at least 12 characters, letters and a number or symbol |
 
 If the database password contains `@ : / ? #` or spaces, choose another password without
 them, or ask for help to encode it.
@@ -77,6 +77,15 @@ Sign-in needs HTTPS: the admin cookie is sent only over secure connections.
 - Open `/admin`, sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
 - Then delete the `ADMIN_PASSWORD` variable in Setup Node.js App and **Restart**. The
   account stays. Change passwords later in the admin under **Password**.
+
+## Admin sign-up
+
+Other staff can ask for an account at `/admin/signup` (also linked from the sign-in page).
+Their account stays locked until an admin opens **Staff** and clicks **Approve**; **Reject**
+deletes the request. A red number beside **Staff** shows waiting requests. If the email
+settings are filled in, the office also gets an email for each request.
+
+To turn the sign-up page off, add the variable `ADMIN_SIGNUP` = `false` and Restart.
 
 ## Updating the site
 

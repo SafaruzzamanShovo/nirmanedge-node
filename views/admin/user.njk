@@ -18,7 +18,7 @@
   {% endif %}
   {% for name, label in [['password', 'New password' if person.id else 'Password'], ['password2', 'Password again']] %}
   <div class="field"><label for="u-{{ name }}">{{ label }}{% if person.id %} <span class="muted">(leave empty to keep the current one)</span>{% endif %}</label>
-    {% if name == 'password' %}<small id="u-password-help">At least 10 characters. Not only numbers.</small>{% endif %}
+    {% if name == 'password' %}<small id="u-password-help">At least 12 characters, with letters and a number or symbol.</small>{% endif %}
     <input id="u-{{ name }}" name="{{ name }}" type="password" autocomplete="new-password"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="u-{{ name }}-error"{% elif name == 'password' %} aria-describedby="u-password-help"{% endif %}>
     {% if errors and errors[name] %}<p class="error" id="u-{{ name }}-error">{{ errors[name] }}</p>{% endif %}</div>
   {% endfor %}

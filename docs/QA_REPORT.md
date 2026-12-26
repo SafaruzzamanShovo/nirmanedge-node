@@ -1,5 +1,12 @@
 # QA report
 
+## 2026-12-26: Admin sign-up
+
+| Check | Result |
+|---|---|
+| `npm test` (45 tests, 6 new for sign-up) | Pass |
+| axe WCAG 2.2 AA, sign-up page empty and with errors, 320 and 1280 px | No violations, no sideways scrolling |
+
 ## 2026-12-26
 
 | Check | Result |

@@ -17,7 +17,7 @@
   <nav class="account" aria-label="Account">
     <a href="/" target="_blank" rel="noopener">View website<span class="sr-only"> (opens in a new tab)</span></a>
     <a href="{{ base }}/account">Password</a>
-    <a href="{{ base }}/users">Staff</a>
+    <a href="{{ base }}/users">Staff{% if waiting %} <span class="badge">{{ waiting }}<span class="sr-only"> waiting for approval</span></span>{% endif %}</a>
     <form method="post" action="{{ base }}/logout"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button class="link">Sign out {{ user.username }}</button></form>
   </nav>
   {% endif %}

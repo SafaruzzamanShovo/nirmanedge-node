@@ -1,0 +1,28 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Request admin access{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Request admin access</h1>
+  <p class="muted">An existing admin must approve your account before you can sign in.</p>
+  {% if problem %}<p class="error-box" role="alert">{{ problem }}</p>{% endif %}
+  {% if errors | length %}<div class="error-box" role="alert" id="problems" tabindex="-1"><p><strong>Please correct the problems below.</strong></p></div>{% endif %}
+  <form method="post" action="{{ base }}/signup" novalidate>
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+    <div class="trap" aria-hidden="true"><label for="s-website">Leave this empty</label><input id="s-website" name="website" tabindex="-1" autocomplete="off"></div>
+    {% for name, label, type, auto, help in [
+      ['username', 'Username', 'text', 'username', '3 to 150 letters or numbers. You sign in with this.'],
+      ['email', 'Email', 'email', 'email', 'So the admin knows who you are.'],
+      ['password', 'Password', 'password', 'new-password', 'At least 12 characters, with letters and a number or symbol.'],
+      ['password2', 'Password again', 'password', 'new-password', '']] %}
+    {% set error = errors[name] if errors else '' %}
+    <div class="field"><label for="s-{{ name }}">{{ label }}</label>
+      {% if help %}<small id="s-{{ name }}-help">{{ help }}</small>{% endif %}
+      <input id="s-{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ auto }}" required{% if type != 'password' %} value="{{ person[name] }}"{% endif %}{% if name == 'username' %} autocapitalize="none" maxlength="150"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if help or error %} aria-describedby="{% if help %}s-{{ name }}-help{% endif %}{% if error %} s-{{ name }}-error{% endif %}"{% endif %}>
+      {% if error %}<p class="error" id="s-{{ name }}-error">{{ error }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <button class="primary">Request access</button>
+  </form>
+  <p><a href="{{ base }}/login">Already have an account? Sign in</a></p>
+</section>
+{% endblock %}

@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-26: Admin sign-up
+
+Completed
+- Sign-up page at /admin/signup. New accounts wait until an admin approves them on the
+  Staff page (Approve or Reject); a badge shows waiting requests; optional office email.
+- Protection: anti-forgery token, hidden spam field, 5 requests per address per 15 minutes,
+  only someone with the right password learns an account is waiting.
+- Stronger passwords for every account: at least 12 characters, letters and a number or symbol.
+- ADMIN_SIGNUP=false removes the page.
+
 ## 2026-12-26: Node.js conversion
 
 Completed

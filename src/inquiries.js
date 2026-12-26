@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const net = require('node:net');
 const { config } = require('./config');
 const { tx } = require('./db');
+const { tellOffice } = require('./mail');
 
 class RateLimited extends Error {}
 
@@ -51,20 +52,8 @@ async function submit(data, serviceId, consultation, address) {
   return entry;
 }
 
-// An optional email to the office. A failure never stops the enquiry being saved.
 function notify(kind, id) {
-  const mail = config.mail;
-  if (!mail.to || !mail.host) return;
-  const nodemailer = require('nodemailer');
-  const transport = nodemailer.createTransport({
-    host: mail.host, port: mail.port, secure: mail.port === 465,
-    auth: mail.user ? { user: mail.user, pass: mail.password } : undefined,
-  });
-  transport.sendMail({
-    from: mail.from || mail.user, to: mail.to,
-    subject: `NirmanEdge | New ${kind}`,
-    text: `Review ${kind} #${id} in the staff admin.`,
-  }).catch((error) => console.error(`Could not send the enquiry email: ${error.message}`));
+  tellOffice(`NirmanEdge | New ${kind}`, `Review ${kind} #${id} in the staff admin.`);
 }
 
 module.exports = { submit, clientAddress, RateLimited };

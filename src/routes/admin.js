@@ -13,6 +13,8 @@ const { render } = require('../render');
 const session = require('../session');
 const uploads = require('../uploads');
 const { ASSETS } = require('../images');
+const { config } = require('../config');
+const { tellOffice } = require('../mail');
 
 // A small preview of a built-in picture. Portraits are a single file.
 const preview = (key) => (ASSETS[key] ? `/static/${ASSETS[key].single ? ASSETS[key].src : ASSETS[key].small}` : '');
@@ -67,6 +69,7 @@ async function show(req, res, template, context = {}, status = 200) {
     user: req.user, path: req.path, base: '/admin',
     csrf: session.csrfToken(req), messages: session.takeMessages(req),
     menu: req.user ? await menu() : [],
+    waiting: req.user ? (await one('SELECT count(*)::int AS count FROM admin_user WHERE NOT approved')).count : 0,
     current: context.m ? context.m.key : '',
   };
   await session.save(req, res);
@@ -88,13 +91,13 @@ function checkCsrf(req, res, next) {
 
 router.get('/login', wrap(async (req, res) => {
   if (await auth.currentUser(req)) return res.redirect(303, '/admin');
-  return show(req, res, 'login', { next: safeNext(req.query.next) });
+  return show(req, res, 'login', { next: safeNext(req.query.next), signup: config.adminSignup });
 }));
 
 router.post('/login', form, checkCsrf, wrap(async (req, res) => {
   const result = await auth.signIn(req.body.username, req.body.password, clientAddress(req));
   if (result.error) {
-    return show(req, res, 'login', { error: result.error, username: String(req.body.username || '').slice(0, 150), next: safeNext(req.body.next) }, 200);
+    return show(req, res, 'login', { error: result.error, username: String(req.body.username || '').slice(0, 150), next: safeNext(req.body.next), signup: config.adminSignup }, 200);
   }
   await session.renew(req);
   req.session = { userId: result.user.id, passwordStamp: await auth.passwordStamp(result.user.id) };
@@ -112,6 +115,46 @@ router.post('/logout', form, checkCsrf, wrap(async (req, res) => {
   req.session = {};
   session.flash(req, 'You are signed out.');
   return back(req, res, '/admin/login');
+}));
+
+// --- Sign-up -----------------------------------------------------------------
+// Anyone may ask for an account, but it stays locked until an admin approves it.
+
+const USERNAME = /^[\w.@+-]{3,150}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function signupOpen(req, res, next) {
+  if (config.adminSignup) return next();
+  return res.status(404).type('html').send(render('admin/signup-closed.njk', {}));
+}
+
+router.get('/signup', signupOpen, wrap(async (req, res) => show(req, res, 'signup', { person: {} })));
+
+router.post('/signup', signupOpen, form, checkCsrf, wrap(async (req, res) => {
+  const person = {
+    username: String(req.body.username || '').trim(),
+    email: String(req.body.email || '').trim().toLowerCase(),
+  };
+  // A field people cannot see: only automated sign-ups fill it in.
+  if (String(req.body.website || '').trim()) return show(req, res, 'signup-done', {});
+  if (!await auth.signupAllowed(clientAddress(req))) {
+    return show(req, res, 'signup', { person, problem: 'Too many sign-up attempts from this network. Wait 15 minutes and try again.' }, 429);
+  }
+  const errors = {};
+  if (!USERNAME.test(person.username)) errors.username = 'Use 3 to 150 letters, numbers and @ . + - _ only.';
+  else if (await one('SELECT 1 FROM admin_user WHERE lower(username) = lower($1)', [person.username])) errors.username = 'This username is taken. Choose another.';
+  if (!EMAIL.test(person.email) || person.email.length > 254) errors.email = 'Enter a valid email address.';
+  const password = String(req.body.password || '');
+  const problem = auth.passwordProblem(password, person.username);
+  if (problem) errors.password = problem;
+  else if (password !== req.body.password2) errors.password2 = 'The two passwords are different.';
+  if (Object.keys(errors).length) return show(req, res, 'signup', { person, errors }, 200);
+  await query(
+    'INSERT INTO admin_user (username, email, password_hash, approved, signed_up) VALUES ($1, $2, $3, false, true)',
+    [person.username, person.email, await auth.hashPassword(password)],
+  );
+  tellOffice('NirmanEdge | New admin sign-up waiting', `${person.username} asked for admin access. Approve or reject it under Staff in the admin.`);
+  return show(req, res, 'signup-done', {});
 }));
 
 // Every page below needs a signed-in staff member.
@@ -152,8 +195,8 @@ router.post('/account', form, checkCsrf, wrap(async (req, res) => {
 }));
 
 router.get('/users', wrap(async (req, res) => {
-  const users = await rows('SELECT id, username, email, is_active, last_login FROM admin_user ORDER BY username');
-  return show(req, res, 'users', { users: users.map((u) => ({ ...u, last: records.showDate(u.last_login) })) });
+  const users = await rows('SELECT id, username, email, is_active, approved, signed_up, last_login, created_at FROM admin_user ORDER BY approved, username');
+  return show(req, res, 'users', { users: users.map((u) => ({ ...u, last: records.showDate(u.last_login), asked: records.showDate(u.created_at) })) });
 }));
 
 router.get('/users/add', wrap(async (req, res) => show(req, res, 'user', { person: { username: '', email: '', is_active: true } })));
@@ -201,6 +244,13 @@ router.post('/users/:id', form, checkCsrf, wrap(async (req, res, next) => {
     if (self) req.session.passwordStamp = await auth.passwordStamp(person.id);
   }
   return back(req, res, '/admin/users', `${person.username} is saved.`);
+}));
+
+router.post('/users/:id/approve', form, checkCsrf, wrap(async (req, res, next) => {
+  const person = await one('SELECT id, username FROM admin_user WHERE id = $1 AND NOT approved', [userId(req)]);
+  if (!person) return next();
+  await query('UPDATE admin_user SET approved = true, approved_at = now(), updated_at = now() WHERE id = $1', [person.id]);
+  return back(req, res, '/admin/users', `${person.username} is approved and can now sign in.`);
 }));
 
 router.post('/users/:id/delete', form, checkCsrf, wrap(async (req, res, next) => {

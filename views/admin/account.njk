@@ -7,7 +7,7 @@
   <input type="text" name="username" value="{{ user.username }}" autocomplete="username" hidden>
   {% for name, label, auto in [['current', 'Current password', 'current-password'], ['password', 'New password', 'new-password'], ['password2', 'New password again', 'new-password']] %}
   <div class="field"><label for="a-{{ name }}">{{ label }}</label>
-    {% if name == 'password' %}<small id="a-{{ name }}-help">At least 10 characters. Not only numbers.</small>{% endif %}
+    {% if name == 'password' %}<small id="a-{{ name }}-help">At least 12 characters, with letters and a number or symbol.</small>{% endif %}
     <input id="a-{{ name }}" name="{{ name }}" type="password" autocomplete="{{ auto }}" required{% if errors and errors[name] %} aria-invalid="true" aria-describedby="a-{{ name }}-error"{% elif name == 'password' %} aria-describedby="a-{{ name }}-help"{% endif %}>
     {% if errors and errors[name] %}<p class="error" id="a-{{ name }}-error">{{ errors[name] }}</p>{% endif %}
   </div>

@@ -13,7 +13,7 @@ const COST = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 // shares one address) per network address.
 const ATTEMPTS = { user: 10, ip: 30 };
 const WINDOW_SECONDS = 15 * 60;
-const MIN_PASSWORD = 10;
+const MIN_PASSWORD = 12;
 
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -34,7 +34,7 @@ async function checkPassword(password, stored) {
 // The same rules for every new password, in plain words.
 function passwordProblem(password, username = '') {
   if (password.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
-  if (/^\d+$/.test(password)) return 'Use letters as well as numbers.';
+  if (!/[A-Za-z]/.test(password) || !/[^A-Za-z]/.test(password)) return 'Use letters and at least one number or symbol.';
   if (username && password.toLowerCase().includes(username.toLowerCase())) return 'Do not include the username.';
   if (['password123', 'nirmanedge', '1234567890', 'qwertyuiop'].some((w) => password.toLowerCase().includes(w))) {
     return 'This password is too easy to guess.';
@@ -82,13 +82,15 @@ async function signIn(username, password, address) {
     return { error: 'Enter a correct username and password. Both are case-sensitive.' };
   }
   await clearFailures(identities);
+  // Only someone who knows the password learns that the account is waiting.
+  if (!user.approved) return { error: 'Your account is waiting for approval by an admin. Try again once they have approved it.' };
   await query('UPDATE admin_user SET last_login = now() WHERE id = $1', [user.id]);
   return { user };
 }
 
 async function currentUser(req) {
   if (!req.session.userId) return null;
-  const user = await one('SELECT id, username, email, last_login FROM admin_user WHERE id = $1 AND is_active', [req.session.userId]);
+  const user = await one('SELECT id, username, email, last_login FROM admin_user WHERE id = $1 AND is_active AND approved', [req.session.userId]);
   // A password change signs out every other session of that user.
   if (user && req.session.passwordStamp !== await passwordStamp(user.id)) return null;
   return user;
@@ -99,4 +101,21 @@ async function passwordStamp(id) {
   return row ? crypto.createHash('sha256').update(row.password_hash).digest('hex').slice(0, 16) : '';
 }
 
-module.exports = { hashPassword, checkPassword, passwordProblem, signIn, currentUser, passwordStamp, MIN_PASSWORD };
+// Sign-up requests allowed per network address in 15 minutes.
+const SIGNUPS = 5;
+
+async function signupAllowed(address) {
+  await query('DELETE FROM login_attempt WHERE expires_at <= now()');
+  const key = attemptKey(`signup:${address}`);
+  const row = await one('SELECT count FROM login_attempt WHERE key = $1', [key]);
+  if (row && row.count >= SIGNUPS) return false;
+  await query(
+    `INSERT INTO login_attempt (key, expires_at, count) VALUES ($1, now() + make_interval(secs => $2), 1)
+     ON CONFLICT (key) DO UPDATE SET count = login_attempt.count + 1`,
+    [key, WINDOW_SECONDS],
+  );
+  return true;
+}
+
+module.exports = {
+  signupAllowed, hashPassword, checkPassword, passwordProblem, signIn, currentUser, passwordStamp, MIN_PASSWORD };

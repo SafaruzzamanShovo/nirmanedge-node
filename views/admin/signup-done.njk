@@ -1,0 +1,9 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Request sent{% endblock %}
+{% block content %}
+<section class="panel narrow" role="status">
+  <h1>Request sent</h1>
+  <p>Thank you. An admin will check your request. You can sign in once they approve it.</p>
+  <p><a href="{{ base }}/login">Go to sign in</a></p>
+</section>
+{% endblock %}

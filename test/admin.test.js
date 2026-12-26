@@ -238,8 +238,8 @@ test('contact details: one record, phone numbers checked', async () => {
 });
 
 test('staff accounts: add, cannot delete yourself, password change signs out elsewhere', async () => {
-  const weak = await staff.post('/admin/users/add', { username: 'helper', email: '', password: '12345678901', password2: '12345678901' }, { from: '/admin/users/add' });
-  assert.match(weak.text, /Use letters as well as numbers\./);
+  const weak = await staff.post('/admin/users/add', { username: 'helper', email: '', password: '123456789012', password2: '123456789012' }, { from: '/admin/users/add' });
+  assert.match(weak.text, /Use letters and at least one number or symbol\./);
   const added = await staff.post('/admin/users/add', { username: 'helper', email: 'helper@example.test', password: 'another-synthetic-9', password2: 'another-synthetic-9' }, { from: '/admin/users/add' });
   assert.equal(added.status, 303);
 

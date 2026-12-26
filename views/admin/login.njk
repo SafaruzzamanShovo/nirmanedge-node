@@ -11,5 +11,6 @@
     <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
     <button class="primary">Sign in</button>
   </form>
+  {% if signup %}<p><a href="{{ base }}/signup">No account? Request admin access</a></p>{% endif %}
 </section>
 {% endblock %}
