@@ -121,11 +121,17 @@ Git Version Control > **Update from Remote**, then Setup Node.js App > **Restart
 
 - The page shows "Index of /" or the old site: the Node.js app is not attached to this
   domain. Check the Application URL, then Restart. Remove an old Python app or old files
-  for the same domain. If it stays, ask ExonHost support to check Passenger for the app.
+  for the same domain. If it stays, ask ExonHost support to check the Node.js app (LiteSpeed or Passenger).
 - "Bad Request (400)": the address you opened is missing from `ALLOWED_HOSTS`.
 - The app does not start: open the log file named in Setup Node.js App (often
   `stderr.log` in the application root). Missing settings are listed there by name.
 - Cannot stay signed in: open the site with `https://`, see step 4.
+- `Cannot find module 'dotenv'` (or another name) in the log: the packages are not
+  installed. In Setup Node.js App, click **Run NPM Install**, wait for the success message,
+  then **Restart**. If it fails, use the "Enter to the virtual environment" command shown at
+  the top of the app page in cPanel **Terminal**, then run `npm ci --omit=dev` and Restart.
+- After the first visit the log says `Visitor addresses come from …`. "nothing" there
+  means all visitors share one sign-in and contact limit: tell whoever maintains the site.
 
 ## Moving content from the Django site
 

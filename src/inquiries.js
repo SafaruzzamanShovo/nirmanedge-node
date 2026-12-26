@@ -9,17 +9,34 @@ const { tellOffice } = require('./mail');
 
 class RateLimited extends Error {}
 
-// The visitor's address. On cPanel, Passenger (5.0.21+) gives it in a header that
-// visitors cannot send themselves: Passenger refuses requests carrying "!~" headers.
-// Without it every visitor would share one local address and one rate limit.
-// Elsewhere, behind one trusted proxy (TRUST_PROXY), the last hop it recorded.
+// The visitor's address, used only for the rate limits.
+// - Passenger (5.0.21+) gives it in a header visitors cannot send: Passenger refuses
+//   requests that carry "!~" headers.
+// - LiteSpeed (cPanel "Setup Node.js App" on LiteSpeed hosting, lsnode.js) and other
+//   web servers on the same machine reach the app over a local socket and add the
+//   visitor to X-Forwarded-For. The last entry is the one they added.
+// - TRUST_PROXY=true trusts that header from any single proxy in front.
+// Without this, every visitor would share one local address and one limit.
+const LOCAL = /^(127\.|::1$|::ffff:127\.)/;
+let reported = false;
+
 function clientAddress(req) {
   const passenger = String(req.headers['!~passenger-client-address'] || '').trim();
-  if (net.isIP(passenger)) return passenger;
-  const peer = req.socket.remoteAddress || 'unknown';
-  if (!config.trustProxy) return peer;
+  if (net.isIP(passenger)) return report('Passenger', passenger);
+  const peer = req.socket.remoteAddress || '';
   const recorded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
-  return net.isIP(recorded) ? recorded : peer;
+  const local = !peer || LOCAL.test(peer);
+  if ((local || config.trustProxy) && net.isIP(recorded)) return report('X-Forwarded-For', recorded);
+  return report(peer ? 'the connection' : 'nothing (all visitors share one limit)', peer || 'unknown');
+}
+
+// Say once in the log where visitor addresses come from, so a hosting setup can be checked.
+function report(source, address) {
+  if (!reported && config.production) {
+    reported = true;
+    console.log(`Visitor addresses come from ${source}.`);
+  }
+  return address;
 }
 
 // One counter per identity per fixed window. The key is a keyed hash, so the table

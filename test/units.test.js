@@ -79,6 +79,10 @@ test('the visitor address comes from Passenger on cPanel, never from a header a 
   const req = (headers) => ({ headers, socket: { remoteAddress: '127.0.0.1' } });
   assert.equal(clientAddress(req({ '!~passenger-client-address': '203.0.113.7' })), '203.0.113.7');
   assert.equal(clientAddress(req({ '!~passenger-client-address': 'not an address' })), '127.0.0.1');
-  // Without TRUST_PROXY, X-Forwarded-For is ignored.
-  assert.equal(clientAddress(req({ 'x-forwarded-for': '198.51.100.1' })), '127.0.0.1');
+  // From a web server on the same machine (LiteSpeed): the last entry, the one it added.
+  assert.equal(clientAddress(req({ 'x-forwarded-for': '10.9.9.9, 198.51.100.1' })), '198.51.100.1');
+  const unix = { headers: { 'x-forwarded-for': '198.51.100.2' }, socket: {} };
+  assert.equal(clientAddress(unix), '198.51.100.2');
+  // A visitor connecting directly cannot choose an address with the header.
+  assert.equal(clientAddress({ headers: { 'x-forwarded-for': '198.51.100.1' }, socket: { remoteAddress: '203.0.113.50' } }), '203.0.113.50');
 });
