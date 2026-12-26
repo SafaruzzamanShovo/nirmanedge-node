@@ -33,6 +33,11 @@ function createApp() {
     if (config.allowedHosts.length && !local && !config.allowedHosts.includes(host)) {
       return res.status(400).type('text/plain').send('Bad Request (400)');
     }
+    // www.<site> forwards to the site's one public address, so search engines see one site.
+    const main = new URL(config.publicOrigin);
+    if (host === `www.${main.hostname}` && ['GET', 'HEAD'].includes(req.method)) {
+      return res.redirect(301, main.origin + req.originalUrl);
+    }
     return next();
   });
 

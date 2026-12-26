@@ -131,3 +131,10 @@ test('text from the admin is escaped on the page', async () => {
   const contact = await visitor.get('/contact-us');
   assert.doesNotMatch(contact.text, /<\/script><b>/);
 });
+
+test('www forwards to the main address', async () => {
+  const visitor = app.client();
+  const page = await visitor.request('/about?x=1', { headers: { host: 'www.nirmanedge.bd' } });
+  assert.equal(page.status, 301);
+  assert.equal(page.headers.get('location'), 'https://nirmanedge.bd/about?x=1');
+});

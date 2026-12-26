@@ -98,6 +98,26 @@ Hidden projects, services and blog posts have a **Preview hidden page** button.
 The two **Sample project** entries are hidden examples. Replace their text and photos with a
 real project and tick **Show on website**, or delete them.
 
+## Moving from the test address to nirmanedge.bd
+
+nirmanedge.bd and new.nirmanedge.bd both point to this hosting, so no DNS change is needed.
+The old PHP site in the main domain's folder is replaced, so back it up first.
+
+1. Backup: cPanel > **Backup** > download the home directory and every MySQL and
+   PostgreSQL database (or File Manager > compress `public_html` and download it).
+2. File Manager: move everything in `public_html` (the main domain's folder, hidden files
+   included) into a new folder outside it, such as `/home/USER/old-site`.
+3. Setup Node.js App > edit the app > Application URL: `nirmanedge.bd`. If the URL cannot
+   be changed, delete only the app entry (not the files), create it again with the same
+   root and startup file, and enter the variables again.
+4. Variables: `ALLOWED_HOSTS` = `nirmanedge.bd,www.nirmanedge.bd`,
+   `PUBLIC_ORIGIN` = `https://nirmanedge.bd`, `ALLOW_INDEXING` = `true`. Save, Restart.
+5. Domains: Force HTTPS Redirect for nirmanedge.bd. www forwards to nirmanedge.bd by itself.
+6. Check the pages, the admin and `/sitemap.xml`, then add the sitemap in Google Search Console.
+
+The old site's page addresses (/about, /services, /project, /project/kamal-palace,
+/why-us, /contact-us) are the same on the new site.
+
 ## Locked out or forgot the owner password
 
 1. Setup Node.js App > edit the app. Set `ADMIN_USERNAME` to the owner's username and
