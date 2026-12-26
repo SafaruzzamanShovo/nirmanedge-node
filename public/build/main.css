@@ -12,3 +12,5 @@
 /* Node site: taller tap area for article titles (at least 24px). */
 article.glow :is(h2,h3) a{display:inline-block;padding-block:3px}
 @media (min-width:641px) and (max-width:900px){.counsel.framed .counsel-figure{width:44vw}.counsel.framed .counsel-figure img{object-position:50% 18%;-webkit-mask:linear-gradient(90deg,#000 82%,#0000);mask:linear-gradient(90deg,#000 82%,#0000)}}
+/* Node site: on dark-header pages the menu button keeps its blue fill, so its dark text stays readable. */
+@media (max-width:900px){body:not(.home) #nav .outline{background:var(--blue);color:#00061e}body:not(.home) #nav .outline:hover{background:#fff}}
