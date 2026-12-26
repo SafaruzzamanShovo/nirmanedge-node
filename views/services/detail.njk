@@ -1,0 +1,28 @@
+{% extends "base.njk" %}
+{% block content %}
+<div class="opening">
+  {{ part("intro", {parent: "services", parent_label: "Services", label: service.category, lead: service.description}) }}
+  <figure>
+    {{ part("discipline", {key: service.seed_key}) }}
+    <figcaption>Illustrative study</figcaption>
+  </figure>
+</div>
+<section class="inner brief">
+  <div class="glow">
+    <div><p class="tag">Project brief</p><h2 class="display">What to prepare</h2></div>
+    <p>{{ service.brief }}</p>
+    <a class="solid" href="{{ url('contact') }}?service={{ service.slug }}">Discuss this service ↗</a>
+  </div>
+</section>
+<details class="model-study">
+  <summary>Explore the building model</summary>
+  {% include "parts/drawing.njk" %}
+</details>
+{% for image in service.gallery %}{{ part("study", {image: image, priority: false}) }}{% endfor %}
+<section class="inner">
+  <div class="section-row"><h2 class="display">Related services</h2><a class="pill" href="{{ url('services') }}">All services ↗</a></div>
+  <ul class="sheet near" role="list">
+    {% for item in service.related %}<li class="glow"><a href="{{ url('service', item.slug) }}">{{ part("discipline", {key: item.seed_key}) }}<h3>{{ item.title }}</h3></a></li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

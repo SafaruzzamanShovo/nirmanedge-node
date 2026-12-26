@@ -1,0 +1,29 @@
+{
+  "name": "nirmanedge-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NirmanEdge Engineering Consultants website and admin, built with Node.js.",
+  "main": "app.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "setup": "node scripts/setup.js",
+    "test": "node --test --test-concurrency=4 \"test/*.test.js\""
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "compression": "1.8.2",
+    "dotenv": "16.6.1",
+    "express": "5.3.0",
+    "multer": "2.5.0",
+    "nodemailer": "11.3.0",
+    "nunjucks": "3.2.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}

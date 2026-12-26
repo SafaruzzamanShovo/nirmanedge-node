@@ -1,0 +1,68 @@
+{% extends "admin/layout.njk" %}
+{% block title %}{% if record.id %}{{ record.title or record.name or m.singular }}{% else %}Add {{ m.singular }}{% endif %}{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>{% if m.singleton %}{{ m.title }}{% elif record.id %}{{ record.title or record.name }}{% else %}Add {{ m.singular }}{% endif %}</h1>
+  {% if viewUrl %}<a class="button" href="{{ viewUrl }}" target="_blank" rel="noopener">View on website<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}
+</div>
+{% if not m.singleton %}<p><a href="{{ base }}/m/{{ m.key }}">← All {{ m.title | lower }}</a></p>{% endif %}
+
+{% if nonField.length or errors | length %}
+<div class="error-box" role="alert" id="problems" tabindex="-1">
+  <p><strong>Please correct the {% if (errors | length) + nonField.length == 1 %}problem{% else %}problems{% endif %} below.</strong></p>
+  {% for message in nonField %}<p>{{ message }}</p>{% endfor %}
+  <ul>{% for group in groups %}{% for field in group.fields %}{% if errors[field.name] %}<li><a href="#f-{{ field.name }}">{{ field.label }}: {{ errors[field.name] }}</a></li>{% endif %}{% endfor %}{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if m.inbox %}
+<section class="panel">
+  <dl class="facts">
+    <div><dt>Name</dt><dd>{{ record.name }}</dd></div>
+    <div><dt>Email</dt><dd><a href="mailto:{{ record.email }}">{{ record.email }}</a></dd></div>
+    <div><dt>Service</dt><dd>{{ record.service_title or 'General enquiry' }}</dd></div>
+    {% if record.preferred_date %}<div><dt>Preferred date</dt><dd>{{ record.preferred_date }}</dd></div>{% endif %}
+    <div><dt>Received</dt><dd>{{ showDate(record.created_at) }} (Bangladesh time)</dd></div>
+  </dl>
+  <h2>Message</h2>
+  <div class="message">{{ record.message | linebreaks }}</div>
+</section>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" action="{{ base }}/m/{{ m.key }}/{% if record.id %}{{ record.id }}{% else %}add{% endif %}" novalidate>
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+  {% for group in groups %}
+  <fieldset class="panel">
+    {% if group.label %}<legend>{{ group.label }}</legend>{% elif m.inbox %}<legend>Follow-up</legend>{% endif %}
+    {% for field in group.fields %}{% include "admin/field.njk" %}{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="actions">
+    <button class="primary" type="submit">Save</button>
+    {% if not m.singleton %}<button type="submit" name="_continue" value="1">Save and keep editing</button>{% endif %}
+    {% if record.id and not m.singleton %}<a class="danger" href="{{ base }}/m/{{ m.key }}/{{ record.id }}/delete">Delete</a>{% endif %}
+  </div>
+</form>
+
+{% if m.children and record.id %}
+<section class="panel" id="photos">
+  <h2>{{ m.children.label }}</h2>
+  {% if children.length %}
+  <ul class="thumbs">
+    {% for child in children %}<li><a href="{{ base }}/m/{{ m.children.model }}/{{ child.id }}">{% if child.thumb %}<img src="{{ child.thumb }}" alt="" loading="lazy" width="160" height="100">{% endif %}<span>{{ child.title }}</span></a>{% if not child.is_published %}<small>Hidden</small>{% endif %}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">No photos yet.</p>{% endif %}
+  <p><a class="button" href="{{ base }}/m/{{ m.children.model }}/add?{{ m.children.key }}={{ record.id }}">Add one photo</a></p>
+  {% if m.children.bulk %}
+  <form class="bulk" method="post" enctype="multipart/form-data" action="{{ base }}/m/{{ m.key }}/{{ record.id }}/photos">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+    <div class="field"><label for="bulk-photos">Add several photos at once</label>
+      <small id="bulk-help">JPG, PNG or WebP, up to 8 MB each. Each photo gets its own entry you can edit later.</small>
+      <input id="bulk-photos" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="bulk-help"></div>
+    <label class="check"><input type="checkbox" name="rights_confirmed" value="1"> We have permission to use these photos</label>
+    <button type="submit">Upload photos</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

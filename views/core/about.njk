@@ -1,0 +1,14 @@
+{% extends "base.njk" %}
+{% block content %}
+{{ part("intro", {scene: "dusk", label: "The practice", heading: "About us", lead: site.description}) }}
+<section class="inner story split">
+  {{ part("study") }}
+  <div>
+    <h2 class="display">{{ site.about_heading }}</h2>
+    {{ site.about_text | linebreaks }}
+    <a class="pill" href="{{ url('services') }}">Explore services ↗</a>
+    <a class="pill" href="{{ url('team') }}">Meet the team ↗</a>
+  </div>
+</section>
+{% include "parts/values.njk" %}
+{% endblock %}

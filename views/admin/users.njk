@@ -1,0 +1,20 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Staff accounts{% endblock %}
+{% block content %}
+<div class="heading-row"><h1>Staff accounts</h1><a class="button primary" href="{{ base }}/users/add">Add staff account</a></div>
+<p class="muted">Everyone listed here can sign in and change everything in the admin.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Staff accounts">
+<table>
+  <thead><tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Can sign in</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr-only">Delete</span></th></tr></thead>
+  <tbody>
+  {% for person in users %}
+  <tr>
+    <th scope="row"><a href="{{ base }}/users/{{ person.id }}">{{ person.username }}</a>{% if person.id == user.id %} <span class="muted">(you)</span>{% endif %}</th>
+    <td>{{ person.email }}</td><td>{% if person.is_active %}Yes{% else %}No{% endif %}</td><td>{{ person.last or '—' }}</td>
+    <td>{% if person.id != user.id %}<form method="post" action="{{ base }}/users/{{ person.id }}/delete" data-confirm="Delete the account {{ person.username }}?"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button class="link danger">Delete<span class="sr-only"> {{ person.username }}</span></button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

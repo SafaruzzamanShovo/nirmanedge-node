@@ -1,0 +1,42 @@
+<section class="cinema{% if not studies.length %} no-study{% endif %}" aria-label="Architectural studies">
+  {% for image in studies %}
+    <div class="slide{% if loop.first %} active{% endif %}{% if image.drawing %} drawn{% endif %}" {% if not loop.first %}aria-hidden="true" inert{% endif %} data-caption="{{ image.image_credit }}{% if image.image_credit %} · {% endif %}{{ image.title }}">
+      {% if loop.first %}
+        {{ part("image", {image: image, priority: true, sizes: "100vw"}) }}
+        {% if image.drawing %}{{ part("linework", {image: image}) }}{% endif %}
+      {% else %}
+        <template>{{ part("image", {image: image, sizes: "(max-width: 900px) 100vw, 72vw"}) }}{% if image.drawing %}{{ part("linework", {image: image}) }}{% endif %}</template>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if show_cover %}
+    {% include "parts/cantilever.njk" %}
+  {% endif %}
+  {% if drawn %}
+    <button type="button" class="trace-switch" aria-controls="compare-view" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+      <span>Drawing view</span>
+    </button>
+    <div id="compare-view" class="comparison" hidden>
+      <input type="range" id="cut" min="0" max="100" value="54" aria-label="Compare rendering and drawing" aria-describedby="cut-note">
+      <span class="cut-line" aria-hidden="true"><span>↔</span></span>
+      <span id="cut-note" class="sr-only">Slide left for more of the drawing or right for more of the rendering. Use arrow keys for smaller changes.</span>
+    </div>
+  {% endif %}
+  <div class="hero-copy">
+    <p class="tag">{{ site.location }}</p>
+    <h1><span class="line">{{ site.headline }}</span><br><span class="line"><em>{{ site.emphasis }}</em><span class="dot">.</span></span></h1>
+    <p class="hero-summary">{{ site.hero_text }}</p>
+    <div class="hero-actions">
+      <a href="#expertise" class="solid">Explore services <span aria-hidden="true">↓</span></a>
+      <a href="{{ url('projects') }}" class="textlink">View projects <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="rail">
+    <div class="controls" hidden>
+      <button aria-label="Previous study">←</button><button aria-label="Next study">→</button><button class="play" aria-label="Pause slideshow"><span aria-hidden="true"></span></button>
+      <span id="count">01</span><i></i><span id="total"></span>
+    </div>
+    <small aria-live="polite">{% if studies.length %}{{ studies[0].image_credit }}{% if studies[0].image_credit %} · {% endif %}{{ studies[0].title }}{% endif %}</small>
+  </div>
+</section>

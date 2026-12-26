@@ -1,0 +1,9 @@
+{# Each principle has its own drawn icon. #}
+{% if values.length %}
+<section class="inner">
+  <h2 class="display">{{ site.values_heading }}</h2>
+  <div class="cards">
+    {% for item in values %}<article class="glow">{{ part("principle-icon", {key: item.seed_key}) }}<h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}
+  </div>
+</section>
+{% endif %}

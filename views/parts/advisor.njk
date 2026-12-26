@@ -1,0 +1,19 @@
+{# The cutout stands taller than its card, so the head rises above the top edge. #}
+{% if advisor %}
+<section class="inner">
+  <div class="counsel{% if not advisor.asset %} plain{% endif %}">
+    {% if advisor.asset %}<div class="counsel-figure">{{ part("image", {image: advisor}) }}</div>{% endif %}
+    <div class="counsel-copy">
+      <p class="tag">Our honourable advisor</p>
+      <h2 class="display">{{ advisor.title }}</h2>
+      <p>{{ advisor.description }}</p>
+      {% if advisor.memberships %}<ul class="counsel-badges" role="list" aria-label="Memberships">{% for line in (advisor.memberships | splitlines).slice(0, 3) %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+      <a class="solid" href="{{ url('advisor') }}">See full credentials ↗</a>
+    </div>
+    {% if advisor.experience %}<div class="counsel-work">
+      <h3>Project experience</h3>
+      <ol role="list">{% for line in advisor.experience | splitlines %}<li><span aria-hidden="true">{{ loop.index | pad2 }}</span>{{ line }}</li>{% endfor %}</ol>
+    </div>{% endif %}
+  </div>
+</section>
+{% endif %}

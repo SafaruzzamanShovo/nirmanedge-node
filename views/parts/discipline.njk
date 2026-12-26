@@ -1,0 +1,3 @@
+{# A drawn figure per seeded service. A service added in admin uses the structural frame. #}
+{% set drawn_services = ["architectural-design", "interior-solution", "detailed-engineering-assessment", "project-vetting", "mep-design", "soil-investigation", "land-surveying", "plan-approval", "construction-management"] %}
+{% if key and drawn_services.indexOf(key) != -1 %}{% include "parts/figures/" + key + ".njk" %}{% else %}{% include "parts/figures/structural-design.njk" %}{% endif %}

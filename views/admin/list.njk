@@ -1,0 +1,51 @@
+{% extends "admin/layout.njk" %}
+{% block title %}{{ m.title }}{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>{{ m.title }}</h1>
+  {% if not m.inbox %}<a class="button primary" href="{{ base }}/m/{{ m.key }}/add">Add {{ m.singular }}</a>{% endif %}
+</div>
+<form class="filters" method="get" role="search">
+  <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" value="{{ filters.q }}" maxlength="100"></div>
+  {% if m.inbox %}
+  <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">Any</option>{% for key, label in statuses %}<option value="{{ key }}"{% if filters.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <label class="check"><input type="checkbox" name="unread" value="yes"{% if filters.unread == 'yes' %} checked{% endif %}> Unread only</label>
+  {% else %}
+  <div class="field"><label for="shown">On website</label><select id="shown" name="shown"><option value="">Any</option><option value="yes"{% if filters.shown == 'yes' %} selected{% endif %}>Shown</option><option value="no"{% if filters.shown == 'no' %} selected{% endif %}>Hidden</option></select></div>
+  {% endif %}
+  <button>Filter</button>
+  {% if query %}<a href="{{ base }}/m/{{ m.key }}">Clear</a>{% endif %}
+</form>
+<p class="muted" role="status">{{ found.count }} {% if found.count == 1 %}entry{% else %}entries{% endif %}</p>
+{% if found.items.length %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ m.title }}">
+<table>
+  <thead><tr>{% for field in columns %}<th scope="col">{{ field.label }}</th>{% endfor %}{% if m.inbox %}<th scope="col">Received</th>{% endif %}</tr></thead>
+  <tbody>
+    {% for item in found.items %}
+    <tr{% if m.inbox and not item.is_read %} class="unread"{% endif %}>
+      {% for field in columns %}
+      {% set value = item[field.name] %}
+      {% if loop.first %}<th scope="row"><a href="{{ base }}/m/{{ m.key }}/{{ item.id }}">{{ value or '(no name)' }}</a></th>
+      {% elif field.type == 'bool' %}<td>{% if value %}Yes{% else %}<span class="muted">No</span>{% endif %}</td>
+      {% elif field.type == 'fk' %}<td>{{ item[field.name + '_title'] }}</td>
+      {% elif field.type == 'select' %}<td>{% for key, label in field.choices %}{% if key == value %}{{ label }}{% endif %}{% endfor %}</td>
+      {% else %}<td>{{ value }}</td>{% endif %}
+      {% endfor %}
+      {% if m.inbox %}<td>{{ created(item) }}</td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if found.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if found.number > 1 %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ found.number - 1 }}">← Previous</a>{% endif %}
+  <span>Page {{ found.number }} of {{ found.pages }}</span>
+  {% if found.number < found.pages %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ found.number + 1 }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="panel muted">Nothing here yet{% if query %} that matches{% endif %}.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/layout.njk" %}
+{% block title %}{% if person.id %}{{ person.username }}{% else %}Add staff account{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if person.id %}{{ person.username }}{% else %}Add staff account{% endif %}</h1>
+<p><a href="{{ base }}/users">← All staff accounts</a></p>
+<form class="panel narrow" method="post" action="{{ base }}/users/{% if person.id %}{{ person.id }}{% else %}add{% endif %}" novalidate>
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+  {% if not person.id %}
+  <div class="field"><label for="u-username">Username</label>
+    <input id="u-username" name="username" value="{{ person.username }}" maxlength="150" autocomplete="off" autocapitalize="none" required{% if errors and errors.username %} aria-invalid="true" aria-describedby="u-username-error"{% endif %}>
+    {% if errors and errors.username %}<p class="error" id="u-username-error">{{ errors.username }}</p>{% endif %}</div>
+  {% endif %}
+  <div class="field"><label for="u-email">Email <span class="muted">(optional)</span></label>
+    <input id="u-email" name="email" type="email" value="{{ person.email }}"{% if errors and errors.email %} aria-invalid="true" aria-describedby="u-email-error"{% endif %}>
+    {% if errors and errors.email %}<p class="error" id="u-email-error">{{ errors.email }}</p>{% endif %}</div>
+  {% if person.id and person.id != user.id %}
+  <div class="field check-field"><label class="check"><input type="checkbox" name="is_active" value="1"{% if person.is_active %} checked{% endif %}> Can sign in</label></div>
+  {% endif %}
+  {% for name, label in [['password', 'New password' if person.id else 'Password'], ['password2', 'Password again']] %}
+  <div class="field"><label for="u-{{ name }}">{{ label }}{% if person.id %} <span class="muted">(leave empty to keep the current one)</span>{% endif %}</label>
+    {% if name == 'password' %}<small id="u-password-help">At least 10 characters. Not only numbers.</small>{% endif %}
+    <input id="u-{{ name }}" name="{{ name }}" type="password" autocomplete="new-password"{% if errors and errors[name] %} aria-invalid="true" aria-describedby="u-{{ name }}-error"{% elif name == 'password' %} aria-describedby="u-password-help"{% endif %}>
+    {% if errors and errors[name] %}<p class="error" id="u-{{ name }}-error">{{ errors[name] }}</p>{% endif %}</div>
+  {% endfor %}
+  <button class="primary">Save</button>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.njk" %}
+{% block content %}
+{{ part("intro", {scene: "court", label: "Our approach", heading: site.strengths_heading, lead: site.why_intro}) }}
+{{ part("strengths", {listed: true}) }}
+<section class="inner split path">
+  <div>
+    <h2 class="display">{{ site.process_heading }}</h2>
+    <ol class="process" role="list">
+      {% for step in steps %}
+      <li><h3>{{ step.title }}</h3><p>{{ step.description }}</p></li>
+      {% endfor %}
+    </ol>
+    <a class="pill" href="{{ url('services') }}">Compare services ↗</a>
+  </div>
+  {{ part("study") }}
+</section>
+{% endblock %}

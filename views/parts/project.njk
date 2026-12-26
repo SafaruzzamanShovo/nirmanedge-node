@@ -1,0 +1,25 @@
+{% for item in projects %}
+{% set views = item.gallery.slice(1, 5) %}
+<article class="feature{% if views.length %} mosaic views-{{ views.length }}{% endif %}">
+  {% if item.gallery.length %}<a class="cover" href="{{ url('project', item.slug) }}" aria-label="View {{ item.title }} project">
+    {{ part("image", {image: item.gallery[0], preview: true}) }}
+    {% if item.gallery[0].bundled_image == "p5" and not item.gallery[0].image %}
+      {% include "parts/elevation.njk" %}
+    {% endif %}
+  </a>{% endif %}
+  <div class="feature-copy">
+    <p class="tag">{{ item.status_label }}</p>
+    <h2 class="display">{{ item.title }}</h2>
+    {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+    <dl>
+      <div><dt>Location</dt><dd>{{ item.location }}</dd></div>
+      <div><dt>Year</dt><dd>{{ item.year }}</dd></div>
+      {% if item.category %}<div><dt>Type</dt><dd>{{ item.category.title }}</dd></div>{% endif %}
+    </dl>
+    <a class="textlink" href="{{ url('project', item.slug) }}">View {% if item.status == 'proposed' %}proposal{% else %}project{% endif %} ↗</a>
+  </div>
+  {% for view in views %}
+  <a class="view" href="{{ url('project', item.slug) }}" tabindex="-1" aria-hidden="true">{{ part("image", {image: view, sizes: "(max-width: 640px) 50vw, 33vw"}) }}</a>
+  {% endfor %}
+</article>
+{% else %}{{ part("empty", {section: "projects"}) }}{% endfor %}

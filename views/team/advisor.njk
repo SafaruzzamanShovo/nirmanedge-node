@@ -1,0 +1,24 @@
+{% extends "base.njk" %}
+{% block content %}
+<article class="inner advisor-page">
+  <div class="advisor-hero">
+    {% if advisor.asset %}<div class="advisor-figure">{{ part("image", {image: advisor, priority: true}) }}</div>
+    {% else %}<div class="advisor-figure" aria-hidden="true"><span class="initials">{{ advisor.initials }}</span></div>{% endif %}
+    <div class="advisor-copy">
+      <p class="tag"><a href="{{ url('team') }}">Our team /</a> {{ advisor.role }}</p>
+      <h1 class="display">{{ advisor.title }}</h1>
+      <p class="where">{{ advisor.role }}, {{ site.title }} · {{ site.location }}</p>
+      {% if advisor.description %}{{ advisor.description | linebreaks }}{% endif %}
+      <a class="pill" href="{{ url('team') }}">Meet our team ↗</a>
+    </div>
+  </div>
+  <div class="advisor-creds">
+    {% for heading, icon, lines in credentials %}
+    <section>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ heading }}</h2>
+      <ul role="list">{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    </section>
+    {% endfor %}
+  </div>
+</article>
+{% endblock %}

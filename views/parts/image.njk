@@ -1,0 +1,17 @@
+{% if image.asset %}
+{% set built_in = not image.image and not image.asset.single %}
+{% if preview and built_in %}
+<picture>
+  <source media="(max-width: 480px)" srcset="{{ image.asset.preview | static }}">
+{% endif %}
+<img {% if (image.image and image.cutout) or (image.asset.single and not image.image) %}class="portrait" {% endif %}src="{{ image.image_url }}"
+     {% if not image.image %}{% if not image.asset.single %}
+     srcset="{{ image.asset.small | static }} 640w, {{ image.asset.medium | static }} 1024w, {{ image.image_url }} {{ image.asset.width }}w"
+     sizes="{{ sizes or '(max-width: 760px) 100vw, 50vw' }}"{% endif %}
+     width="{{ image.asset.width }}" height="{{ image.asset.height }}"
+     {% else %}
+     {% if image.image_width %}width="{{ image.image_width }}" height="{{ image.image_height }}"{% endif %}
+     {% endif %}
+     decoding="async" alt="{{ image.image_alt }}" {% if priority %}fetchpriority="high" loading="eager"{% else %}loading="lazy" fetchpriority="low"{% endif %}>
+{% if preview and built_in %}</picture>{% endif %}
+{% endif %}

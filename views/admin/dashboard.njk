@@ -1,0 +1,23 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<section class="panel">
+  <h2>Latest messages</h2>
+  {% if latest.length %}
+  <ul class="plain">
+    {% for item in latest %}<li><a href="{{ base }}/m/{{ item.kind }}/{{ item.id }}">{% if not item.is_read %}<strong>New · </strong>{% endif %}{{ item.name }}</a> <span class="muted">{{ item.email }} · {{ item.when }} · {% if item.kind == 'inquiry' %}Message{% else %}Consultation{% endif %}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">No messages yet.</p>{% endif %}
+</section>
+<div class="tiles">
+  {% for group in menu %}
+  <section class="panel">
+    <h2>{{ group.label }}</h2>
+    <ul class="plain">
+      {% for item in group.items %}<li><a href="{{ base }}/m/{{ item.key }}">{{ item.title }}</a> <span class="muted">{{ counts[item.key] }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

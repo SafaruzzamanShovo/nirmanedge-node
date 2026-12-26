@@ -1,0 +1,6 @@
+{% if image.asset %}
+<figure class="study">
+  {{ part("image", {sizes: "100vw", priority: priority}) }}
+  {% if image.image_credit %}<figcaption>{{ image.image_credit }}</figcaption>{% endif %}
+</figure>
+{% endif %}

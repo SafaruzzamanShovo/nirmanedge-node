@@ -1,0 +1,19 @@
+{% extends "admin/layout.njk" %}
+{% block title %}Delete {{ m.singular }}{% endblock %}
+{% block content %}
+<h1>Delete {{ m.singular }}</h1>
+<section class="panel">
+  {% if blockers.length %}
+  <p class="error-box" role="alert">“{{ record.title }}” cannot be deleted because {{ blockers | join(' and ') }} still use it. Move or delete those first.</p>
+  <p><a href="{{ base }}/m/{{ m.key }}/{{ record.id }}">← Back</a></p>
+  {% else %}
+  <p>Delete “{{ record.title or record.name }}”? This cannot be undone.{% if children %} Its {{ children }} photo{% if children != 1 %}s{% endif %} will be deleted too.{% endif %}</p>
+  <p class="muted">To hide it for now instead, untick “Show on website” and save.</p>
+  <form method="post" action="{{ base }}/m/{{ m.key }}/{{ record.id }}/delete" class="actions">
+    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+    <button class="danger-button" type="submit">Yes, delete</button>
+    <a href="{{ base }}/m/{{ m.key }}/{{ record.id }}">No, go back</a>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

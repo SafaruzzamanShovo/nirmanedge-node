@@ -1,0 +1,83 @@
+'use strict';
+// The Express application: security headers, files, the public site and the admin.
+
+const path = require('node:path');
+const compression = require('compression');
+const express = require('express');
+const { config } = require('./config');
+const content = require('./content');
+const { render } = require('./render');
+const session = require('./session');
+const publicSite = require('./routes/public');
+const admin = require('./routes/admin');
+
+const POLICY = [
+  "default-src 'self'", "img-src 'self' data:", "style-src 'self' 'unsafe-inline'", "script-src 'self'",
+  "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'",
+  "form-action 'self'", "frame-ancestors 'none'",
+].join('; ');
+
+function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('strict routing', true);
+  app.set('case sensitive routing', true);
+  app.set('query parser', 'simple');
+  app.set('trust proxy', config.trustProxy ? 1 : false);
+
+  // Only answer for the site's own addresses, as Django's ALLOWED_HOSTS does.
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+    const local = !config.production && ['localhost', '127.0.0.1', '[::1]'].includes(host);
+    if (config.allowedHosts.length && !local && !config.allowedHosts.includes(host)) {
+      return res.status(400).type('text/plain').send('Bad Request (400)');
+    }
+    return next();
+  });
+
+  app.use((req, res, next) => {
+    res.set({
+      'Content-Security-Policy': POLICY,
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'same-origin',
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      // Pages say "index" only where seo.metadata allows it.
+      'X-Robots-Tag': 'noindex, nofollow',
+      Vary: 'Host',
+    });
+    if (config.production) res.set('Strict-Transport-Security', 'max-age=3600');
+    next();
+  });
+
+  app.use(compression());
+  app.use('/static', express.static(path.join(config.root, 'public'), {
+    maxAge: config.production ? '30d' : 0, index: false, dotfiles: 'ignore', redirect: false,
+  }));
+  // Uploaded photos. Only stored picture files, never a folder listing.
+  app.use('/media', (req, res, next) => (/^\/editorial\/[a-f0-9]{32}\.(jpg|png|webp)$/.test(req.path) ? next() : next('route')),
+    express.static(config.mediaRoot, { maxAge: '7d', index: false, dotfiles: 'deny', redirect: false, fallthrough: true }));
+
+  app.use(session.load);
+  app.use('/admin', admin.router);
+  app.use(publicSite.router);
+
+  app.use((req, res) => publicSite.notFound(req, res));
+
+  // eslint-disable-next-line no-unused-vars
+  app.use(async (error, req, res, next) => {
+    const status = error.status || error.statusCode || 500;
+    if (status === 404) return publicSite.notFound(req, res);
+    if (status === 400 || status === 413) return res.status(status).type('html').send(render('400.njk', {}));
+    console.error(`${req.method} ${req.path} failed: ${error.stack || error.message}`);
+    const site = await content.site().catch(() => null);
+    return res.status(500).type('html').send(render('error.njk', {
+      status: '500', heading: 'Something went wrong.',
+      message: 'The server could not complete your request. Please try again in a few minutes.', site,
+    }));
+  });
+  return app;
+}
+
+module.exports = { createApp };

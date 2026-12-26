@@ -1,0 +1,7 @@
+{% extends "base.njk" %}
+{% block content %}
+{{ part("intro", {drawn: true, label: "Portfolio", heading: "Projects", lead: "See each project from the street, from above and in detail. Check its location and current stage."}) }}
+{% include "parts/search.njk" %}
+{% include "parts/project.njk" %}
+{% include "parts/pagination.njk" %}
+{% endblock %}

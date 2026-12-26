@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include "parts/metadata.njk" %}
+  <link rel="preload" href="{{ 'fonts/archivo-latin-wdth-normal.woff2' | static }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'fonts/ubuntu-latin-700-normal.woff2' | static }}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="{{ 'mark.svg' | static }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ 'build/main.css' | static }}">
+  <script defer data-motion="{{ 'build/motion.js' | static }}" src="{{ 'build/main.js' | static }}"></script>
+</head>
+<body id="top" class="{% block layout %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  {% include "parts/brand.njk" %}
+  <details class="fallback-menu"><summary aria-controls="nav">Menu</summary></details>
+  <button id="menu" hidden aria-controls="nav" aria-expanded="false">Menu</button>
+  <nav id="nav" aria-label="Main">
+    {% for label, key in nav %}
+      <a href="{{ url(key) }}" {% if route == key %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    <a class="outline" href="{{ url('contact') }}">Start a project <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+{% if route != 'contact' and not consultation %}
+<section class="band" aria-label="Start a project">
+  {% include "parts/outline.njk" %}
+  <div><p class="display">{{ site.closing_heading }}</p>
+  <p>{{ site.closing_text }}</p>
+  <a class="solid" href="{{ url('contact') }}">Start a project <span aria-hidden="true">↗</span></a>
+  {{ part("whatsapp", {label: ""}) }}</div>
+</section>
+{% endif %}
+<footer>
+  <div class="sign">{% include "parts/brand.njk" %}<p>{{ site.footer_text }}</p></div>
+  <nav aria-label="Footer">
+    {% for label, key in nav %}<a href="{{ url(key) }}">{{ label }}</a>{% endfor %}
+    <a href="{{ url('consultation') }}">Consultation</a>
+    <a href="{{ url('contact') }}">Contact</a>
+  </nav>
+  <address><span class="office-label">Cumilla office</span>{{ site.address }}<br><a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
+    {% for phone in site.phones | splitlines %}<a href="tel:{{ phone | cut(' ') }}">{{ phone }}</a><br>{% endfor %}
+    {{ part("whatsapp", {label: ""}) }}
+  </address>
+  <div class="end"><small>© {{ year }} {{ site.title }}</small><a href="#top">Back to top ↑</a></div>
+</footer>
+</body>
+</html>

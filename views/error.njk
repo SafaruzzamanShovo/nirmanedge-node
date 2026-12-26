@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ status }} | NirmanEdge</title>
+  <link rel="stylesheet" href="{{ 'build/main.css' | static }}">
+</head>
+<body class="drafting failure">
+<main class="wrap">
+  {% include "parts/brand.njk" %}
+  <div class="fault">
+    <span aria-hidden="true">{{ status }}</span>
+    <p class="tag">Error {{ status }}</p>
+  <h1 class="display">{{ heading }}</h1>
+  <p>{{ message }}</p>
+  <a class="textlink" href="{{ url('home') }}">Return home ↗</a>
+  <a class="textlink" href="{{ url('contact') }}">Contact the office ↗</a>
+  </div>
+</main>
+</body>
+</html>

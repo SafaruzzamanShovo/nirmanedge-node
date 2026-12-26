@@ -1,0 +1,20 @@
+<div class="service-index">
+  <div class="filters" hidden aria-label="Filter services" role="group">
+    <button data-group="" aria-pressed="true">All services</button>
+    <button data-group="Design" data-guide="Plan the layout, frame, interiors and building services." aria-pressed="false">Planning a building</button>
+    <button data-group="Review" data-guide="Check existing work or prepare drawings for submission." aria-pressed="false">Reviewing a design</button>
+    <button data-group="Site" data-guide="Survey a plot, investigate soil conditions or manage work on site." aria-pressed="false">Assessing a site</button>
+  </div>
+  <p class="filter-guide" role="status" aria-atomic="true"></p>
+  <ul class="sheet" role="list">
+    {% for s in services %}
+    <li class="glow" data-category="{{ s.category }}">
+      <a href="{{ url('service', s.slug) }}">
+        {{ part("discipline", {key: s.seed_key}) }}
+        {% if top_level %}<h2>{{ s.title }}</h2>{% else %}<h3>{{ s.title }}</h3>{% endif %}
+        <p>{{ s.description }}</p>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>

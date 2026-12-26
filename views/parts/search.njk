@@ -1,0 +1,16 @@
+<details class="refine" {% if rawQuery %}open{% endif %}>
+<summary>Search and filter</summary>
+<form class="lookup" method="get" role="search">
+  <label>Search<input name="q" type="search" maxlength="100" value="{{ query.q }}"></label>
+  <label>Category<select name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.slug }}"{% if query.category == c.slug %} selected{% endif %}>{{ c.title }}</option>{% endfor %}
+  </select></label>
+  {% if statuses %}<label>Status<select name="status"><option value="">All statuses</option>
+    {% for key, label in statuses %}<option value="{{ key }}"{% if query.status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>{% endif %}
+  {% if tags and tags.length %}<label>Topic<select name="tag"><option value="">All topics</option>
+    {% for tag in tags %}<option value="{{ tag.slug }}"{% if query.tag == tag.slug %} selected{% endif %}>{{ tag.title }}</option>{% endfor %}
+  </select></label>{% endif %}
+  <button class="solid">Apply</button><a class="textlink" href="{{ path }}">Reset</a>
+</form>
+</details>

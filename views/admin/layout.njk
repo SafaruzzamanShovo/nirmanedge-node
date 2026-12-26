@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Admin{% endblock %} | NirmanEdge admin</title>
+  <link rel="icon" href="{{ 'mark.svg' | static }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ 'admin/admin.css' | static }}">
+  <script defer src="{{ 'admin/admin.js' | static }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="{{ base }}">{% include "parts/mark.njk" %}<span>NirmanEdge <small>admin</small></span></a>
+  {% if user %}
+  <nav class="account" aria-label="Account">
+    <a href="/" target="_blank" rel="noopener">View website<span class="sr-only"> (opens in a new tab)</span></a>
+    <a href="{{ base }}/account">Password</a>
+    <a href="{{ base }}/users">Staff</a>
+    <form method="post" action="{{ base }}/logout"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button class="link">Sign out {{ user.username }}</button></form>
+  </nav>
+  {% endif %}
+</header>
+<div class="frame{% if not user %} single{% endif %}">
+  {% if user %}
+  <nav class="side" aria-label="Sections">
+    <a href="{{ base }}"{% if path == '/' %} aria-current="page"{% endif %}>Overview</a>
+    {% for group in menu %}
+    <h2>{{ group.label }}</h2>
+    <ul>
+      {% for item in group.items %}<li><a href="{{ base }}/m/{{ item.key }}"{% if current == item.key %} aria-current="page"{% endif %}>{{ item.title }}{% if item.unread %} <span class="badge">{{ item.unread }}<span class="sr-only"> unread</span></span>{% endif %}</a></li>{% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <main id="main" tabindex="-1">
+    {% for message in messages %}<p class="note" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

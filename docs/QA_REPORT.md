@@ -1,0 +1,19 @@
+# QA report
+
+## 2026-12-26
+
+| Check | Result |
+|---|---|
+| `npm test` (39 tests: public pages, forms, admin, units) | Pass |
+| `npm audit` | 0 vulnerabilities |
+| HTML compared with Django for 15 pages | Same, apart from JSON spacing |
+| Chrome at 320, 390, 1280, 1920 px, 14 public pages | No script errors, no sideways scrolling |
+| axe WCAG 2.2 AA, public pages at 390 and 1280 px | No violations |
+| axe WCAG 2.2 AA, 12 admin pages at 320 and 1280 px | No violations |
+| Keyboard: skip link first, menu opens, focus moves to errors after a failed save | Pass |
+| Start in production without required settings | Refuses with the missing names |
+| Import of a Django export on start | Pass |
+
+Skipped
+- Real PostgreSQL 13 server: not available locally.
+- Deployment on cPanel: waits for the owner.

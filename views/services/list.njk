@@ -1,0 +1,9 @@
+{% extends "base.njk" %}
+{% block content %}
+{{ part("intro", {drawn: true, label: "Expertise", lead: site.services_intro}) }}
+<section class="inner service-list" aria-label="Services">{{ part("index", {top_level: true}) }}</section>
+<section class="inner model-intro">
+  <div><h2 class="display">See how a building goes together</h2><p>Select a marker for the roof, glazing or slab, then reveal the finished building.</p></div>
+  {% include "parts/drawing.njk" %}
+</section>
+{% endblock %}

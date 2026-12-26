@@ -1,0 +1,47 @@
+{% set name = field.name %}{% set id = "f-" + name %}{% set error = errors[name] %}
+{% set described = "" %}{% if field.help %}{% set described = id + "-help" %}{% endif %}{% if error %}{% set described = (described + " " + id + "-error") | trim %}{% endif %}
+{% set aria %}{% if error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}{% endset %}
+{% set value = record[name] %}
+{% if field.type == 'bool' %}
+<div class="field check-field">
+  <label class="check" for="{{ id }}"><input id="{{ id }}" type="checkbox" name="{{ name }}" value="1"{% if value %} checked{% endif %}{{ aria | safe }}> {{ field.label }}</label>
+  {% if field.help %}<small id="{{ id }}-help">{{ field.help }}</small>{% endif %}
+  {% if error %}<p class="error" id="{{ id }}-error">{{ error }}</p>{% endif %}
+</div>
+{% elif field.type == 'm2m' %}
+<fieldset class="field choices"{{ aria | safe }}>
+  <legend>{{ field.label }}</legend>
+  {% if field.help %}<small id="{{ id }}-help">{{ field.help }}</small>{% endif %}
+  {% for option in opts[name] %}<label class="check"><input type="checkbox" name="{{ name }}" value="{{ option.id }}"{% if value.indexOf(option.id) != -1 %} checked{% endif %}> {{ option.title }}</label>{% else %}<p class="muted">Nothing to choose yet.</p>{% endfor %}
+</fieldset>
+{% else %}
+<div class="field">
+  <label for="{{ id }}">{{ field.label }}{% if not field.required and ['text', 'email', 'textarea', 'fk'].indexOf(field.type) != -1 and (field.help or '').indexOf('Optional') != 0 %} <span class="muted">(optional)</span>{% endif %}</label>
+  {% if field.help %}<small id="{{ id }}-help">{{ field.help }}</small>{% endif %}
+  {% if field.type == 'textarea' %}
+  <textarea id="{{ id }}" name="{{ name }}" rows="{{ field.rows or 4 }}"{% if field.required %} required{% endif %}{{ aria | safe }}>{{ value }}</textarea>
+  {% elif field.type == 'int' %}
+  <input id="{{ id }}" name="{{ name }}" type="number" inputmode="numeric" min="{{ field.min or 0 }}"{% if field.maxValue %} max="{{ field.maxValue }}"{% endif %} value="{{ value }}"{% if field.required %} required{% endif %}{{ aria | safe }}>
+  {% elif field.type == 'datetime' %}
+  <input id="{{ id }}" name="{{ name }}" type="datetime-local" value="{{ local(value) }}" required{{ aria | safe }}>
+  {% elif field.type == 'select' %}
+  <select id="{{ id }}" name="{{ name }}"{{ aria | safe }}>
+    {% if not field.required and field.choices[0][0] != '' %}<option value="">—</option>{% endif %}
+    {% for key, label in field.choices %}<option value="{{ key }}"{% if key == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if name == 'bundled_image' and builtIn %}<img class="preview" src="{{ builtIn }}" alt="Current built-in picture" width="200" height="120" loading="lazy">{% endif %}
+  {% elif field.type == 'fk' %}
+  <select id="{{ id }}" name="{{ name }}"{% if field.required %} required{% endif %}{{ aria | safe }}>
+    <option value="">{% if field.required %}Choose…{% else %}—{% endif %}</option>
+    {% for option in opts[name] %}<option value="{{ option.id }}"{% if option.id == value %} selected{% endif %}>{{ option.title }}</option>{% endfor %}
+  </select>
+  {% elif field.type == 'image' %}
+  {% if imageUrl %}<img class="preview" src="{{ imageUrl }}" alt="Current photo" width="{{ record.image_width or 200 }}" height="{{ record.image_height or 120 }}" loading="lazy">
+  <label class="check"><input type="checkbox" name="image-clear" value="1"> Remove this photo</label>{% endif %}
+  <input id="{{ id }}" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"{{ aria | safe }}>
+  {% else %}
+  <input id="{{ id }}" name="{{ name }}" type="{% if field.type == 'email' %}email{% else %}text{% endif %}" value="{{ value }}"{% if field.max %} maxlength="{{ field.max }}"{% endif %}{% if field.required %} required{% endif %}{% if field.type == 'slug' %} autocapitalize="none" spellcheck="false"{% endif %}{{ aria | safe }}>
+  {% endif %}
+  {% if error %}<p class="error" id="{{ id }}-error">{{ error }}</p>{% endif %}
+</div>
+{% endif %}
